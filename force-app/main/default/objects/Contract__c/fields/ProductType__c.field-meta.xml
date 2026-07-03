@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!-- 商品種別（保険の種類） -->
+    <fullName>ProductType__c</fullName>
+    <label>商品種別</label>
+    <type>Picklist</type>
+    <required>false</required>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>医療保険</fullName>
+                <default>false</default>
+                <label>医療保険</label>
+            </value>
+            <value>
+                <fullName>自動車保険</fullName>
+                <default>false</default>
+                <label>自動車保険</label>
+            </value>
+            <value>
+                <fullName>個人年金保険</fullName>
+                <default>false</default>
+                <label>個人年金保険</label>
+            </value>
+            <value>
+                <fullName>生命保険</fullName>
+                <default>false</default>
+                <label>生命保険</label>
+            </value>
+            <value>
+                <fullName>火災保険</fullName>
+                <default>false</default>
+                <label>火災保険</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

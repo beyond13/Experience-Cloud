@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!-- 支払方法 -->
+    <fullName>PaymentMethod__c</fullName>
+    <label>支払方法</label>
+    <type>Picklist</type>
+    <required>false</required>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>口座振替</fullName>
+                <default>false</default>
+                <label>口座振替</label>
+            </value>
+            <value>
+                <fullName>クレジットカード</fullName>
+                <default>false</default>
+                <label>クレジットカード</label>
+            </value>
+            <value>
+                <fullName>振込</fullName>
+                <default>false</default>
+                <label>振込</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

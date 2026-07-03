@@ -1,0 +1,132 @@
+.container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+}
+
+.header {
+    margin-bottom: 1rem;
+}
+
+.title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #16325c;
+}
+
+.subtitle {
+    font-size: 0.8rem;
+    color: #706e6b;
+    margin-top: 2px;
+}
+
+/* サマリー */
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 1.25rem;
+}
+
+.summary-card {
+    background: #f3f3f3;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+}
+
+.summary-label {
+    font-size: 0.75rem;
+    color: #706e6b;
+}
+
+.summary-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #16325c;
+}
+
+.value-success {
+    color: #2e844a;
+}
+
+.value-warning {
+    color: #a86403;
+}
+
+/* カード一覧 */
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.card {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+}
+
+.card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.card-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #080707;
+}
+
+.card-number {
+    font-size: 0.8rem;
+    color: #706e6b;
+    margin-top: 2px;
+    font-family: monospace;
+}
+
+.card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: #514f4d;
+}
+
+/* バッジ */
+.badge {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.badge-success {
+    background: #cdefc4;
+    color: #1b5e20;
+}
+
+.badge-warning {
+    background: #fee9b6;
+    color: #8a5a00;
+}
+
+.badge-muted {
+    background: #ececec;
+    color: #514f4d;
+}
+
+.empty,
+.error {
+    text-align: center;
+    padding: 2rem;
+    color: #706e6b;
+    font-size: 0.85rem;
+}
+
+.error {
+    color: #c23934;
+}

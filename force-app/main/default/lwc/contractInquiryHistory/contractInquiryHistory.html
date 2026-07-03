@@ -1,0 +1,59 @@
+<template>
+    <div class="container">
+        <!-- ヘッダー -->
+        <div class="header">
+            <div>
+                <h1 class="title">契約照会履歴</h1>
+                <p class="subtitle">ご契約の一覧を表示しています</p>
+            </div>
+        </div>
+
+        <!-- サマリーカード -->
+        <div class="summary">
+            <div class="summary-card">
+                <div class="summary-label">契約件数</div>
+                <div class="summary-value">{totalCount}</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">有効</div>
+                <div class="summary-value value-success">{activeCount}</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">手続き中</div>
+                <div class="summary-value value-warning">{pendingCount}</div>
+            </div>
+        </div>
+
+        <!-- 契約カード一覧 -->
+        <template if:true={contracts}>
+            <div class="list">
+                <template for:each={contracts} for:item="c">
+                    <div key={c.Id} class="card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-name">{c.Name}</div>
+                                <div class="card-number">{c.ContractNumber__c}</div>
+                            </div>
+                            <span class={c.badgeClass}>{c.Status__c}</span>
+                        </div>
+                        <div class="card-meta">
+                            <span>商品種別：{c.ProductType__c}</span>
+                            <span>契約日：{c.ContractDate__c}</span>
+                            <span>更新日：{c.RenewalDate__c}</span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <!-- データなし -->
+        <template if:true={hasNoData}>
+            <div class="empty">契約データがありません。</div>
+        </template>
+
+        <!-- エラー表示 -->
+        <template if:true={error}>
+            <div class="error">データの取得に失敗しました。</div>
+        </template>
+    </div>
+</template>
