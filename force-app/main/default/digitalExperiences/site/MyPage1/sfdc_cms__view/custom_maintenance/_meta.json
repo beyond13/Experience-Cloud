@@ -1,0 +1,5 @@
+{
+  "apiName" : "custom_maintenance",
+  "type" : "sfdc_cms__view",
+  "path" : "views"
+}

@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "契約詳細",
+  "contentBody" : {
+    "activeViewId" : "custom_contract_detail",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-contract-detail",
+    "urlPrefix" : "contract-detail"
+  },
+  "urlName" : "契約詳細"
+}

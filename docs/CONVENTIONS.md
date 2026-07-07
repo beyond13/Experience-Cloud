@@ -19,6 +19,13 @@
 - **FlexiPage のコンポーネント配置**は `flexiPageRegions > itemInstances > componentInstance > componentName` の入れ子。直下に `componentInstances` と書くと `Property 'componentInstances' not valid` エラー（API 67.0）。
 - メタデータで作った項目は既定で FLS が付かず SOQL/データ投入で読めないことがある → 権限セットで明示付与。
 - `sf` の警告が stderr に出るため、PowerShell で `--json` 出力を `ConvertFrom-Json` する時は `2>&1` を混ぜず、`{` 以降を切り出してパースする。
+- **ナビゲーションメニューを作成しただけでは画面に出ない**（`Build Your Own (LWR)` は空の Header から始まる）。
+  Header に「ナビゲーションメニュー」コンポーネントを**手動でドラッグ**し、プロパティでどのメニュー（例 `Default Navigation`）を使うか指定して初めて表示される（第8章 8-5b）。
+- **LWR サイトのメタデータ型は `ExperienceBundle` ではなく `DigitalExperienceBundle`**。
+  `sf project retrieve start --metadata "DigitalExperienceBundle:site/<サイト内部名>"` で取得できる
+  （内部名は `sf org list metadata --metadata-type DigitalExperienceBundle` で確認。今回は `MyPage1`）。
+  取得先は `force-app/main/default/digitalExperiences/site/<内部名>/`。中身の JSON は Salesforce 内部形式で
+  **手書き編集は非推奨**（バックアップ/バージョン管理目的のみ、変更は Experience Builder 側で行う）。
 
 ## デプロイ
 

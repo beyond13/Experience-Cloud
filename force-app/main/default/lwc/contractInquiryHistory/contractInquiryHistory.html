@@ -4,8 +4,52 @@
         <div class="header">
             <div>
                 <h1 class="title">契約照会履歴</h1>
-                <p class="subtitle">ご契約の一覧を表示しています</p>
+                <p class="subtitle">条件を指定して契約を検索できます</p>
             </div>
+        </div>
+
+        <!-- 検索フォーム -->
+        <div class="search">
+            <div class="search-grid">
+                <div class="field">
+                    <label class="field-label">契約者名</label>
+                    <input type="text" class="field-input" value={holderName}
+                           placeholder="田中 太郎" onchange={handleHolderNameChange} />
+                </div>
+                <div class="field">
+                    <label class="field-label">商品種別</label>
+                    <select class="field-input" value={productType} onchange={handleProductTypeChange}>
+                        <template for:each={productTypeOptions} for:item="opt">
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        </template>
+                    </select>
+                </div>
+                <div class="field">
+                    <label class="field-label">ステータス</label>
+                    <select class="field-input" value={status} onchange={handleStatusChange}>
+                        <template for:each={statusOptions} for:item="opt">
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        </template>
+                    </select>
+                </div>
+                <div class="field">
+                    <label class="field-label">契約日（自）</label>
+                    <input type="date" class="field-input" value={dateFrom} onchange={handleDateFromChange} />
+                </div>
+                <div class="field">
+                    <label class="field-label">契約日（至）</label>
+                    <input type="date" class="field-input" value={dateTo} onchange={handleDateToChange} />
+                </div>
+            </div>
+            <div class="search-actions">
+                <button class="btn btn-clear" onclick={handleClear}>クリア</button>
+                <button class="btn btn-search" onclick={handleSearch}>検索</button>
+            </div>
+        </div>
+
+        <!-- 検索結果件数 -->
+        <div class="result-count">
+            検索結果：<strong>{totalCount}</strong> 件
         </div>
 
         <!-- サマリーカード -->
@@ -23,6 +67,11 @@
                 <div class="summary-value value-warning">{pendingCount}</div>
             </div>
         </div>
+
+        <!-- 検索中 -->
+        <template if:true={isLoading}>
+            <div class="empty">検索中...</div>
+        </template>
 
         <!-- 契約カード一覧 -->
         <template if:true={contracts}>

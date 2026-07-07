@@ -21,6 +21,86 @@
     margin-top: 2px;
 }
 
+/* 検索フォーム */
+.search {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+}
+
+.field-label {
+    font-size: 0.75rem;
+    color: #706e6b;
+    margin-bottom: 4px;
+}
+
+.field-input {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #c9c9c9;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #080707;
+    background: #ffffff;
+}
+
+.field-input:focus {
+    outline: none;
+    border-color: #1b96ff;
+    box-shadow: 0 0 0 2px rgba(27, 150, 255, 0.2);
+}
+
+.search-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 1rem;
+}
+
+.btn {
+    min-width: 84px;
+    height: 34px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border: 1px solid #c9c9c9;
+    background: #ffffff;
+    color: #514f4d;
+}
+
+.btn-search {
+    border-color: #1b96ff;
+    background: #1b96ff;
+    color: #ffffff;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.result-count {
+    font-size: 0.8rem;
+    color: #706e6b;
+    margin-bottom: 12px;
+}
+
+.result-count strong {
+    color: #16325c;
+}
+
 /* サマリー */
 .summary {
     display: grid;

@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "お知らせ",
+  "contentBody" : {
+    "activeViewId" : "custom_news",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-news",
+    "urlPrefix" : "news"
+  },
+  "urlName" : "お知らせ"
+}

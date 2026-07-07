@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>MyPage 契約照会履歴 開発教材</title>
+<style>
+  body { font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif; max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 6rem; color: #222; line-height: 1.75; }
+  .cover { text-align: center; padding: 4rem 0 3rem; border-bottom: 2px solid #eee; margin-bottom: 2rem; }
+  .cover h1 { font-size: 2rem; margin-bottom: .5rem; color: #1b4f72; }
+  .cover .subtitle { color: #666; font-size: 1.1rem; }
+  .cover .note { margin-top: 1.5rem; color: #999; font-size: .9rem; font-style: italic; }
+  h1 { font-size: 1.6rem; color: #1b4f72; border-bottom: 2px solid #d5e8f0; padding-bottom: .4rem; margin-top: 3rem; }
+  h2 { font-size: 1.25rem; color: #21618c; margin-top: 2rem; }
+  h3 { font-size: 1.05rem; color: #2874a6; }
+  p { margin: .6rem 0; }
+  pre { background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; padding: .9rem 1.1rem; overflow-x: auto; font-size: .85rem; }
+  code { font-family: Consolas, "SF Mono", monospace; background: #efefef; padding: .1rem .3rem; border-radius: 3px; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .9rem; }
+  th, td { border: 1px solid #ccc; padding: .5rem .7rem; text-align: left; }
+  th { background: #d9e6f2; }
+  blockquote { border-left: 4px solid #999; margin: 1rem 0; padding: .3rem 1rem; color: #555; background: #fafafa; }
+  .chapter { margin-bottom: 2rem; }
+  figure.mockup { margin: 1.2rem 0; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; }
+  figure.mockup figcaption { font-size: .8rem; color: #706e6b; text-align: center; padding: 8px; background: #fbfbfb; border-top: 1px solid #eee; }
+  .toc { background: #fafafa; border: 1px solid #eee; border-radius: 8px; padding: 1.2rem 1.5rem; margin-bottom: 2rem; }
+  .toc a { color: #21618c; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <div class="cover">
+    <h1>MyPage 契約照会履歴 開発教材</h1>
+    <div class="subtitle">LWC × Experience Cloud 実践ガイド（中文解説）</div>
+    <div class="note">第07章「契約詳細ビュー」は未着手のため、本稿には含まれていません。今後追記予定。</div>
+  </div>
+  <section class="chapter">
+<h1>第0章 概念扫盲：LWC / Experience Cloud / SFDX</h1>
+<p>正式动手前，先把三个核心名词彻底搞懂。全程用大白话，不用背。</p>
+<h2>0-1 我们到底在做什么</h2>
+<p>我们要做一个 <strong>MyPage（会员中心）网站</strong>，用户登录后能看到自己的<strong>契约照会履历</strong>——能检索、能看列表、能看详情。</p>
+<p>这个网站不是自己从零写 HTML/CSS/JS + 后端服务器，而是<strong>全部搭在 Salesforce 平台上</strong>。所以要先理解 Salesforce 这套东西的三个层次。</p>
+<h2>0-2 三个名词，各管一层</h2>
+<pre><code>┌─────────────────────────────────────────────┐
+│  Experience Cloud  ← 对外网站（用户看到的）      │
+│   里面放着 …                                    │
+│   ┌───────────────────────────────────┐       │
+│   │  LWC  ← 页面上的组件（检索框/列表/详情）│       │
+│   │   背后调用 …                          │       │
+│   │   ┌─────────────────────────┐       │       │
+│   │   │ Apex ← 后端逻辑（查数据库）│       │       │
+│   │   └─────────────────────────┘       │       │
+│   └───────────────────────────────────┘       │
+└─────────────────────────────────────────────┘
+
+SFDX ← 开发工具，把上面这些当"本地文件 + 命令行"来管理</code></pre>
+<h3>① LWC（Lightning Web Components）</h3>
+<ul>
+<li><strong>是什么</strong>：Salesforce 版的"前端组件框架"，基于标准 Web Components，写法很接近原生 JS + HTML。</li>
+<li><strong>类比</strong>：如果你知道 Vue/React 的"组件"概念——LWC 就是 Salesforce 的组件。一个检索框是一个组件，一个列表是一个组件。</li>
+<li><strong>一个 LWC 由三个文件组成</strong>（第4章细讲）：</li>
+</ul>
+<p>  - <code>.html</code> —— 长什么样（模板）</p>
+<p>  - <code>.js</code> —— 怎么动（逻辑、数据）</p>
+<p>  - <code>.js-meta.xml</code> —— 配置（能放在哪些地方、叫什么名）</p>
+<h3>② Apex</h3>
+<ul>
+<li><strong>是什么</strong>：Salesforce 的<strong>后端编程语言</strong>，语法很像 Java。</li>
+<li><strong>干什么</strong>：LWC 需要数据时（比如"查出这个用户的所有契约"），不能直接碰数据库，要通过 Apex 类去查。Apex 用 <strong>SOQL</strong>（一种类 SQL 语法）从 Salesforce 数据库取数据，再返回给 LWC。</li>
+<li><strong>类比</strong>：LWC = 前端，Apex = 后端 API，SOQL = SQL。</li>
+</ul>
+<h3>③ Experience Cloud</h3>
+<ul>
+<li><strong>是什么</strong>：Salesforce 提供的<strong>对外网站/门户搭建平台</strong>（以前叫 Community Cloud）。</li>
+<li><strong>干什么</strong>：让你不写服务器、不买域名，就能发布一个真实可访问的网站。你在一个叫 <strong>Experience Builder</strong> 的可视化编辑器里，拖拖拽拽搭页面、配导航，然后把自己写的 LWC 放上去。</li>
+<li><strong>类比</strong>：像一个"网站搭建器"，但深度集成了 Salesforce 的数据和你写的组件。</li>
+</ul>
+<h3>④ SFDX（Salesforce DX）</h3>
+<ul>
+<li><strong>是什么</strong>：现代化的 Salesforce <strong>开发方式 + 命令行工具（<code>sf</code>）</strong>。</li>
+<li><strong>干什么</strong>：把 org（你的 Salesforce 环境）里的代码、对象、配置，当成<strong>本地文件</strong>来管理，能用 VS Code 写、能用 Git 管版本、能用 <code>sf</code> 命令一键部署。</li>
+<li><strong>类比</strong>：让 Salesforce 开发像正常程序员那样工作，而不是全在网页里点。</li>
+</ul>
+<h2>0-3 数据是怎么流动的</h2>
+<p>用户在 MyPage 上点"契約照会履歴"，背后发生的事：</p>
+<pre><code>用户点击
+  → Experience Cloud 页面加载我们的 LWC 组件
+    → LWC 的 JS 调用 Apex 方法（要数据）
+      → Apex 用 SOQL 查 Salesforce 数据库里的「契約」记录
+      → 把结果返回给 LWC
+    → LWC 把数据渲染成检索结果/列表
+  → 用户看到自己的契约履历</code></pre>
+<p>记住这条链，后面每一章都是在实现它的其中一环。</p>
+<h2>0-4 我们本次的 org 是什么</h2>
+<ul>
+<li>我们用的是 <strong>Trailhead Playground</strong>——一个免费的 Salesforce 开发环境（本质是 Developer Edition）。</li>
+<li>它自带 Experience Cloud 许可，够做这个 demo。</li>
+<li>缺点：长期不用可能被回收，所以这是个练手/演示环境，不是生产环境。</li>
+</ul>
+<h2>这个章要记住的</h2>
+<ol>
+<li><strong>LWC = 前端组件、Apex = 后端逻辑、Experience Cloud = 对外网站、SFDX = 开发工具</strong>，四层各司其职。</li>
+<li>LWC 不直接碰数据库，<strong>必须通过 Apex + SOQL 取数据</strong>。</li>
+<li>Experience Cloud 里用 <strong>Experience Builder</strong> 可视化搭页面，把 LWC 放上去。</li>
+<li>SFDX 让我们<strong>本地写代码 + <code>sf</code> 命令部署</strong>，能用 Git 管版本。</li>
+</ol>
+
+</section>
+<section class="chapter">
+<h1>第1章 环境准备：org 授权 + DX 项目创建</h1>
+<p>这一章记录"从零把开发环境搭好"的全过程。做完这章，你就有一个能写代码、能一键部署到 Salesforce 的本地项目。</p>
+<h2>1-1 前提：装好 Salesforce CLI</h2>
+<p><code>sf</code> 是 Salesforce 的命令行工具，是 SFDX 开发的核心。确认已安装：</p>
+<pre><code>sf version
+# 输出示例: @salesforce/cli/2.126.4 win32-x64 node-v22.22.0</code></pre>
+<blockquote>💡 <code>sf</code> CLI 自带独立的 Node 运行时，所以即使系统 PATH 里没有 node，<code>sf</code> 也能跑。</blockquote>
+<h2>1-2 授权 org（让 CLI 能连上你的 Salesforce 环境）</h2>
+<p>要让本地能部署代码到 org，先"授权"。先看当前已授权的 org：</p>
+<pre><code>sf org list</code></pre>
+<p>如果目标 org 已经在列表里且状态 <code>Connected</code>，就不用重新登录。否则用浏览器登录授权：</p>
+<pre><code>sf org login web --alias trailheadOrg</code></pre>
+<ul>
+<li>这会弹出浏览器 → 在里面用 Salesforce 账号登录 → 点允许。</li>
+<li><strong>密码只在浏览器里输，不经过命令行、不存明文</strong>。授权信息由 <code>sf</code> 存在用户主目录（不在项目里）。</li>
+</ul>
+<p>验证连接是真的活着：</p>
+<pre><code>sf org display --target-org &lt;你的用户名&gt;
+# 关注 Connected Status = Connected、Instance Url、Api Version</code></pre>
+<blockquote>本次我们的 org：<code>zhangwenbo0123456@mindful-bear-hr9rec.com</code>，实例是 Trailhead Playground，API 版本 67.0。</blockquote>
+<h2>1-3 创建 DX 项目骨架</h2>
+<p>用 <code>sf</code> 生成标准项目结构，不用手动建文件夹：</p>
+<pre><code>sf project generate --name mypage-experience-cloud --template standard</code></pre>
+<p>生成的关键结构：</p>
+<pre><code>项目根/
+├── force-app/main/default/     ← 所有源码放这里
+│   ├── classes/                ← Apex 类
+│   ├── lwc/                    ← LWC 组件
+│   ├── objects/               ← 自定义对象定义
+│   ├── flexipages/            ← 页面布局
+│   └── ...（applications, tabs, layouts 等）
+├── config/
+│   └── project-scratch-def.json
+├── sfdx-project.json          ← 项目配置（名字、API 版本、登录 URL）
+├── .gitignore                 ← 已排除 .sf/ .sfdx/ 等敏感文件
+└── package.json               ← 开发依赖（eslint/prettier/jest）</code></pre>
+<blockquote>我们的项目已有一个 Git 仓库（README 已存在），所以实际操作是"在临时目录生成骨架，再把内容拷进现有仓库"，保留 <code>.git</code>。你从零开始的话，直接在空目录生成即可。</blockquote>
+<h2>1-4 校准 sfdx-project.json</h2>
+<p>打开 <code>sfdx-project.json</code>，改两处：</p>
+<pre><code>{
+  "packageDirectories": [{ "path": "force-app", "default": true }],
+  "name": "mypage-experience-cloud",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "67.0"
+}</code></pre>
+<ul>
+<li><code>name</code>：改成有意义的项目名。</li>
+<li><code>sourceApiVersion</code>：<strong>对齐你 org 的 API 版本</strong>（这里 67.0），避免部署时版本不一致的警告。</li>
+</ul>
+<h2>1-5 设置项目默认 org</h2>
+<p>设为默认后，后续 <code>sf</code> 命令不用每次带 <code>--target-org</code>：</p>
+<pre><code>sf config set target-org &lt;你的用户名&gt;
+sf config get target-org   # 确认</code></pre>
+<blockquote>这个配置存在项目的 <code>.sf/</code> 里，已被 <code>.gitignore</code> 排除，不会泄露到 GitHub。</blockquote>
+<h2>这个章要记住的</h2>
+<ol>
+<li><strong><code>sf org login web</code></strong> 授权 org，密码只走浏览器，不落地明文。</li>
+<li><strong><code>sf project generate --template standard</code></strong> 一键生成标准 DX 项目结构，源码都放 <code>force-app/main/default/</code> 下对应子目录。</li>
+<li><strong><code>sfdx-project.json</code></strong> 里 <code>sourceApiVersion</code> 要对齐 org 版本。</li>
+<li><strong><code>sf config set target-org</code></strong> 设默认 org，省得每次敲。</li>
+<li><code>.gitignore</code> 已排除 <code>.sf/</code>、<code>.sfdx/</code>，<strong>授权信息永远不会被 commit</strong>。</li>
+</ol>
+
+</section>
+<section class="chapter">
+<h1>第2章 数据建模：契約 カスタムオブジェクトと項目</h1>
+<p>画面に出すデータの「入れ物」を作る章。Salesforce では、データは<strong>オブジェクト（テーブル相当）</strong>に格納する。</p>
+<h2>2-1 オブジェクトとは</h2>
+<ul>
+<li><strong>標準オブジェクト</strong>：Salesforce が最初から用意（Account, Contact, Contract など）。</li>
+<li><strong>カスタムオブジェクト</strong>：自分で作る。API 名の末尾に必ず <code>__c</code> が付く（例 <code>Contract__c</code>）。</li>
+</ul>
+<p>今回は項目を自由に設計したいので<strong>カスタムオブジェクト</strong>を作る。標準の Contract とは別物（<code>__c</code> が付くので名前が衝突しない）。</p>
+<blockquote>💡 ラベルは日本語（<code>契約</code>）、API 名は英語（<code>Contract__c</code>）にするのが定石。API 名を日本語にすると後で扱いにくい。</blockquote>
+<h2>2-2 SFDX でのオブジェクト定義（ファイル構成）</h2>
+<p>SFDX ではオブジェクトも<strong>ファイル</strong>で表す。フォルダ構成はこう：</p>
+<pre><code>force-app/main/default/objects/Contract__c/
+├── Contract__c.object-meta.xml   ← オブジェクト本体の定義
+└── fields/
+    ├── ContractNumber__c.field-meta.xml
+    ├── Status__c.field-meta.xml
+    └── …（項目ごとに1ファイル）</code></pre>
+<h3>オブジェクト本体（object-meta.xml）</h3>
+<pre><code>&lt;CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"&gt;
+    &lt;deploymentStatus&gt;Deployed&lt;/deploymentStatus&gt;
+    &lt;label&gt;契約&lt;/label&gt;
+    &lt;pluralLabel&gt;契約&lt;/pluralLabel&gt;
+    &lt;nameField&gt;
+        &lt;label&gt;契約名&lt;/label&gt;
+        &lt;type&gt;Text&lt;/type&gt;
+    &lt;/nameField&gt;
+    &lt;sharingModel&gt;ReadWrite&lt;/sharingModel&gt;
+&lt;/CustomObject&gt;</code></pre>
+<ul>
+<li><code>nameField</code>：全オブジェクトが必ず持つ「名前」項目。ここでは契約名（総合medical保険 など）を入れる。</li>
+<li><code>sharingModel</code>：レコードの共有既定。<code>ReadWrite</code> は全員が読み書き可（デモ向け）。</li>
+</ul>
+<h2>2-3 項目（フィールド）の型いろいろ</h2>
+<p>項目ごとに <code>.field-meta.xml</code> を1つ作る。今回作った主な型：</p>
+<table>
+<thead><tr><th>型</th><th>用途</th><th>XML の要点</th></tr></thead>
+<tbody>
+<tr><td>Text</td><td>契約番号・契約者名</td><td><code>&lt;length&gt;</code> で最大文字数</td></tr>
+<tr><td>Picklist</td><td>商品種別・ステータス・支払方法</td><td><code>&lt;valueSet&gt;</code> で選択肢を列挙</td></tr>
+<tr><td>Date</td><td>契約日・更新日・満期日</td><td>型だけ</td></tr>
+<tr><td>Currency</td><td>保険料</td><td><code>&lt;precision&gt;</code> 全桁数, <code>&lt;scale&gt;</code> 小数桁</td></tr>
+<tr><td>LongTextArea</td><td>備考</td><td><code>&lt;length&gt;</code> と <code>&lt;visibleLines&gt;</code></td></tr>
+</tbody></table>
+<h3>Picklist の例（ステータス）</h3>
+<pre><code>&lt;CustomField xmlns="http://soap.sforce.com/2006/04/metadata"&gt;
+    &lt;fullName&gt;Status__c&lt;/fullName&gt;
+    &lt;label&gt;ステータス&lt;/label&gt;
+    &lt;type&gt;Picklist&lt;/type&gt;
+    &lt;valueSet&gt;
+        &lt;valueSetDefinition&gt;
+            &lt;sorted&gt;false&lt;/sorted&gt;
+            &lt;value&gt;&lt;fullName&gt;有効&lt;/fullName&gt;&lt;default&gt;true&lt;/default&gt;&lt;label&gt;有効&lt;/label&gt;&lt;/value&gt;
+            &lt;value&gt;&lt;fullName&gt;手続き中&lt;/fullName&gt;&lt;default&gt;false&lt;/default&gt;&lt;label&gt;手続き中&lt;/label&gt;&lt;/value&gt;
+            &lt;value&gt;&lt;fullName&gt;失効&lt;/fullName&gt;&lt;default&gt;false&lt;/default&gt;&lt;label&gt;失効&lt;/label&gt;&lt;/value&gt;
+            &lt;value&gt;&lt;fullName&gt;解約&lt;/fullName&gt;&lt;default&gt;false&lt;/default&gt;&lt;label&gt;解約&lt;/label&gt;&lt;/value&gt;
+        &lt;/valueSetDefinition&gt;
+    &lt;/valueSet&gt;
+&lt;/CustomField&gt;</code></pre>
+<h2>2-4 デプロイ</h2>
+<p>書いたファイルを org に反映する：</p>
+<pre><code>sf project deploy start --source-dir "force-app/main/default/objects"</code></pre>
+<p><code>Created</code> が並び <code>Status: Succeeded</code> になれば OK。</p>
+<h2>2-5 権限セット（FLS の罠）</h2>
+<p><strong>重要な落とし穴</strong>：メタデータで作った項目は、デフォルトでは管理者にも「項目レベルセキュリティ（FLS）」が付かず、SOQL やデータ投入で読めないことがある。そこで<strong>権限セット（Permission Set）</strong>を作り、オブジェクトと項目のアクセス権を明示的に付与する。</p>
+<pre><code>&lt;PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata"&gt;
+    &lt;label&gt;契約照会アクセス&lt;/label&gt;
+    &lt;hasActivationRequired&gt;false&lt;/hasActivationRequired&gt;
+    &lt;objectPermissions&gt;
+        &lt;object&gt;Contract__c&lt;/object&gt;
+        &lt;allowRead&gt;true&lt;/allowRead&gt;
+        &lt;allowCreate&gt;true&lt;/allowCreate&gt;
+        &lt;allowEdit&gt;true&lt;/allowEdit&gt;
+        &lt;viewAllRecords&gt;true&lt;/viewAllRecords&gt;
+    &lt;/objectPermissions&gt;
+    &lt;fieldPermissions&gt;
+        &lt;field&gt;Contract__c.Status__c&lt;/field&gt;
+        &lt;readable&gt;true&lt;/readable&gt;
+        &lt;editable&gt;true&lt;/editable&gt;
+    &lt;/fieldPermissions&gt;
+    &lt;!-- … 各項目ぶん … --&gt;
+&lt;/PermissionSet&gt;</code></pre>
+<p>デプロイして、自分に割り当てる：</p>
+<pre><code>sf project deploy start --source-dir "force-app/main/default/permissionsets"
+sf org assign permset --name Contract_Access</code></pre>
+<blockquote>⚠️ <strong>踏んだ罠</strong>：<code>required=true</code>（必須）の項目は、権限セットで FLS を指定できない（<code>必須項目 … にはリリースできません</code> エラー）。必須項目は常に可視なので、権限セットから外す。今回 <code>ContractNumber__c</code> を外して解決した。</blockquote>
+<h2>この章で覚えること</h2>
+<ol>
+<li>データの入れ物は<strong>カスタムオブジェクト</strong>（<code>__c</code> 付き）。ラベル日本語・API 名英語。</li>
+<li>項目は型ごとに <code>.field-meta.xml</code> を1つ。Picklist は <code>valueSet</code> で選択肢定義。</li>
+<li>メタデータ項目は<strong>権限セットで FLS を付与</strong>しないと読めないことがある。</li>
+<li><strong>必須項目は権限セットで FLS 指定不可</strong>——外す。</li>
+</ol>
+
+</section>
+<section class="chapter">
+<h1>第3章 Apex Controller：SOQL で契約を取得する</h1>
+<p>LWC（前端）はデータベースに直接触れない。<strong>Apex（後端）</strong>を経由してデータを取る。この章でその橋渡しを作る。</p>
+<h2>3-1 なぜ Apex が要るのか</h2>
+<pre><code>LWC（画面）  ──呼び出し──▶  Apex（サーバー側）  ──SOQL──▶  データベース
+           ◀──データ返却──                  ◀──レコード──</code></pre>
+<ul>
+<li>LWC から DB を直接叩くことはできない（セキュリティ上の設計）。</li>
+<li>Apex メソッドに <code>@AuraEnabled</code> を付けると、LWC から呼べるようになる。</li>
+</ul>
+<h2>3-2 SOQL とは</h2>
+<p><strong>SOQL</strong>（Salesforce Object Query Language）は Salesforce 版の SQL。</p>
+<pre><code>SELECT Id, Name, Status__c FROM Contract__c WHERE Status__c = '有効'</code></pre>
+<p>SQL との主な違い：</p>
+<ul>
+<li><code>SELECT *</code> は無い。<strong>必要な項目を明示</strong>する。</li>
+<li>テーブル名＝オブジェクト API 名（<code>Contract__c</code>）。</li>
+</ul>
+<h2>3-3 今回のコントローラ</h2>
+<p><code>force-app/main/default/classes/ContractController.cls</code>：</p>
+<pre><code>public with sharing class ContractController {
+
+    @AuraEnabled(cacheable=true)
+    public static List&lt;Contract__c&gt; getContracts() {
+        return [
+            SELECT Id, Name, ContractNumber__c, ProductType__c, Status__c,
+                   ContractDate__c, RenewalDate__c, MaturityDate__c,
+                   MonthlyPremium__c, HolderName__c, AgentName__c,
+                   PaymentMethod__c, Remarks__c
+            FROM Contract__c
+            WITH USER_MODE
+            ORDER BY ContractDate__c DESC
+        ];
+    }
+}</code></pre>
+<p>キーワードの意味：</p>
+<table>
+<thead><tr><th>要素</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><code>public with sharing</code></td><td>クラス公開。<code>with sharing</code> で実行ユーザーの共有ルールを尊重</td></tr>
+<tr><td><code>@AuraEnabled(cacheable=true)</code></td><td>LWC から呼び出し可能に。<code>cacheable=true</code> で <code>@wire</code> がキャッシュを使える（読み取り専用メソッド向け）</td></tr>
+<tr><td><code>static</code></td><td>インスタンス不要で呼べる</td></tr>
+<tr><td><code>List&lt;Contract__c&gt;</code></td><td>契約レコードの配列を返す</td></tr>
+<tr><td><code>WITH USER_MODE</code></td><td>実行ユーザーの CRUD/FLS を自動適用（安全。第2章の権限セットが効く）</td></tr>
+<tr><td><code>ORDER BY … DESC</code></td><td>契約日の新しい順に並べる</td></tr>
+</tbody></table>
+<blockquote>💡 <code>cacheable=true</code> を付けたメソッドは<strong>データを変更してはいけない</strong>（読み取り専用）。更新系は別メソッドにする。</blockquote>
+<h2>3-4 メタファイル</h2>
+<p>Apex クラスには対になる <code>.cls-meta.xml</code> が必要：</p>
+<pre><code>&lt;ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"&gt;
+    &lt;apiVersion&gt;67.0&lt;/apiVersion&gt;
+    &lt;status&gt;Active&lt;/status&gt;
+&lt;/ApexClass&gt;</code></pre>
+<h2>3-5 デプロイ</h2>
+<pre><code>sf project deploy start --source-dir "force-app/main/default/classes"</code></pre>
+<h2>この章で覚えること</h2>
+<ol>
+<li>LWC は DB を直接触れない。<strong>Apex + SOQL</strong> を経由する。</li>
+<li>LWC から呼ぶメソッドには <strong><code>@AuraEnabled</code></strong> を付ける。読み取り専用なら <strong><code>cacheable=true</code></strong>。</li>
+<li>SOQL は <code>SELECT 項目 FROM オブジェクト</code>。<code>*</code> は無い。</li>
+<li><strong><code>WITH USER_MODE</code></strong> でユーザー権限を自動適用（安全なクエリ）。</li>
+</ol>
+
+</section>
+<section class="chapter">
+<h1>第4章 LWC 组件：契約照会履歴の画面を作る</h1>
+<p>いよいよ画面本体。LWC（Lightning Web Component）で、Apex から取った契約を一覧表示する。</p>
+<h2>4-1 LWC の3点セット</h2>
+<p>1つのコンポーネントは、同名フォルダの中の複数ファイルで構成される：</p>
+<pre><code>force-app/main/default/lwc/contractInquiryHistory/
+├── contractInquiryHistory.js          ← ロジック・データ
+├── contractInquiryHistory.html        ← 見た目（テンプレート）
+├── contractInquiryHistory.css         ← スタイル
+└── contractInquiryHistory.js-meta.xml ← 配置設定</code></pre>
+<blockquote>⚠️ フォルダ名・ファイル名は <strong>camelCase</strong>（先頭小文字）。Salesforce の制約。</blockquote>
+<h2>4-2 JS：Apex を呼んでデータを持つ</h2>
+<pre><code>import { LightningElement, wire } from 'lwc';
+import getContracts from '@salesforce/apex/ContractController.getContracts';
+
+export default class ContractInquiryHistory extends LightningElement {
+    contracts;
+
+    @wire(getContracts)
+    wiredContracts({ data, error }) {
+        if (data) {
+            this.contracts = data.map((c) =&gt; ({
+                ...c,
+                badgeClass: this.resolveBadgeClass(c.Status__c)
+            }));
+        } else if (error) {
+            this.error = error;
+        }
+    }
+    // …（バッジ用クラス判定、件数集計の getter など）
+}</code></pre>
+<p>ポイント：</p>
+<table>
+<thead><tr><th>要素</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><code>import getContracts from '@salesforce/apex/…'</code></td><td>第3章の Apex メソッドを読み込む</td></tr>
+<tr><td><code>@wire(getContracts)</code></td><td>コンポーネント表示時に自動でメソッドを呼び、結果を受け取る（宣言的データ取得）</td></tr>
+<tr><td><code>{ data, error }</code></td><td>成功時は <code>data</code>、失敗時は <code>error</code> に入る</td></tr>
+<tr><td><code>data.map(...)</code></td><td>各レコードにステータス色クラスを付け足して加工</td></tr>
+<tr><td><code>get activeCount()</code></td><td>getter。テンプレートから <code>{activeCount}</code> で呼べる算出値</td></tr>
+</tbody></table>
+<blockquote>💡 <code>@wire</code> は「データを取ってきて」と宣言するだけ。呼ぶタイミングは Salesforce が管理する。ボタン押下など任意のタイミングで呼びたい場合は<strong>命令的呼び出し</strong>を使う（検索機能の章で扱う）。</blockquote>
+<h2>4-3 HTML：テンプレートで描画</h2>
+<pre><code>&lt;template&gt;
+    &lt;div class="summary"&gt;
+        &lt;div class="summary-card"&gt;
+            &lt;div class="summary-label"&gt;契約件数&lt;/div&gt;
+            &lt;div class="summary-value"&gt;{totalCount}&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;!-- … --&gt;
+    &lt;/div&gt;
+
+    &lt;template if:true={contracts}&gt;
+        &lt;template for:each={contracts} for:item="c"&gt;
+            &lt;div key={c.Id} class="card"&gt;
+                &lt;div class="card-name"&gt;{c.Name}&lt;/div&gt;
+                &lt;span class={c.badgeClass}&gt;{c.Status__c}&lt;/span&gt;
+            &lt;/div&gt;
+        &lt;/template&gt;
+    &lt;/template&gt;
+&lt;/template&gt;</code></pre>
+<p>テンプレート構文：</p>
+<table>
+<thead><tr><th>構文</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><code>{totalCount}</code></td><td>JS の getter / プロパティを埋め込む</td></tr>
+<tr><td><code>if:true={contracts}</code></td><td>条件表示（データがある時だけ描画）</td></tr>
+<tr><td><code>for:each={contracts}</code> + <code>for:item="c"</code></td><td>繰り返し描画</td></tr>
+<tr><td><code>key={c.Id}</code></td><td>繰り返しには<strong>一意な key が必須</strong></td></tr>
+<tr><td><code>class={c.badgeClass}</code></td><td>属性値も JS から動的に指定できる</td></tr>
+</tbody></table>
+<h2>4-4 meta.xml：どこに置けるか宣言する</h2>
+<p><strong>これが超重要。</strong> <code>isExposed</code> と <code>targets</code> を書かないと、コンポーネントがどこにも出せない。</p>
+<pre><code>&lt;LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata"&gt;
+    &lt;apiVersion&gt;67.0&lt;/apiVersion&gt;
+    &lt;isExposed&gt;true&lt;/isExposed&gt;
+    &lt;targets&gt;
+        &lt;target&gt;lightning__AppPage&lt;/target&gt;       &lt;!-- 内部の Lightning ページ --&gt;
+        &lt;target&gt;lightning__HomePage&lt;/target&gt;
+        &lt;target&gt;lightning__RecordPage&lt;/target&gt;
+        &lt;target&gt;lightningCommunity__Page&lt;/target&gt;  &lt;!-- Experience Cloud --&gt;
+        &lt;target&gt;lightningCommunity__Default&lt;/target&gt;
+    &lt;/targets&gt;
+&lt;/LightningComponentBundle&gt;</code></pre>
+<ul>
+<li><code>isExposed=true</code>：ページビルダーに出す。</li>
+<li><code>lightningCommunity__Page</code>：<strong>これが無いと Experience Cloud に置けない</strong>（第6章で使う）。</li>
+</ul>
+<h2>4-5 デプロイして画面を出す</h2>
+<pre><code>sf project deploy start --source-dir "force-app/main/default/lwc"</code></pre>
+<p>内部で素早くプレビューするため、<strong>FlexiPage（Lightning アプリケーションページ）</strong>にこの LWC を載せ、<strong>CustomTab</strong>で開けるようにした（第5章）。App Launcher から「契約照会履歴」で開ける。</p>
+<h2>この章で覚えること</h2>
+<ol>
+<li>LWC は <strong>js / html / css / js-meta.xml</strong> の3〜4点セット。名前は camelCase。</li>
+<li><strong><code>@wire</code></strong> で Apex を宣言的に呼ぶ。<code>{ data, error }</code> で受ける。</li>
+<li>テンプレートは <strong><code>if:true</code> / <code>for:each</code> / <code>key</code></strong> が基本。</li>
+<li><strong><code>meta.xml</code> の <code>isExposed</code> と <code>targets</code></strong> が無いと、どこにも配置できない。Experience Cloud 用は <code>lightningCommunity__Page</code>。</li>
+</ol>
+
+</section>
+<section class="chapter">
+<h1>第5章 デプロイと内部プレビュー</h1>
+<p>書いたメタデータを org に反映し、Experience Cloud を作る前に<strong>内部で画面を確認</strong>する章。</p>
+<h2>5-1 デプロイの基本</h2>
+<pre><code># 特定フォルダだけ
+sf project deploy start --source-dir "force-app/main/default/lwc"
+
+# プロジェクト全体
+sf project deploy start</code></pre>
+<ul>
+<li><code>Status: Succeeded</code> で成功。</li>
+<li>失敗時は <code>componentFailures</code> に理由が出る（<code>--json</code> で詳細を取ると原因を追いやすい）。</li>
+</ul>
+<h2>5-2 内部プレビュー用の FlexiPage + Tab</h2>
+<p>Experience Cloud サイトを作る前に、まず org 内部でサッと画面を見たい。そこで：</p>
+<ol>
+<li><strong>FlexiPage（Lightning アプリケーションページ）</strong>に LWC を載せる</li>
+<li><strong>CustomTab</strong> でそのページを App Launcher から開けるようにする</li>
+</ol>
+<h3>FlexiPage（要点）</h3>
+<pre><code>&lt;FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata"&gt;
+    &lt;flexiPageRegions&gt;
+        &lt;itemInstances&gt;
+            &lt;componentInstance&gt;
+                &lt;componentName&gt;contractInquiryHistory&lt;/componentName&gt;
+                &lt;identifier&gt;contractInquiryHistory1&lt;/identifier&gt;
+            &lt;/componentInstance&gt;
+        &lt;/itemInstances&gt;
+        &lt;name&gt;main&lt;/name&gt;
+        &lt;type&gt;Region&lt;/type&gt;
+    &lt;/flexiPageRegions&gt;
+    &lt;masterLabel&gt;契約照会履歴&lt;/masterLabel&gt;
+    &lt;template&gt;&lt;name&gt;flexipage:defaultAppHomeTemplate&lt;/name&gt;&lt;/template&gt;
+    &lt;type&gt;AppPage&lt;/type&gt;
+&lt;/FlexiPage&gt;</code></pre>
+<blockquote>⚠️ <strong>踏んだ罠</strong>：コンポーネントは <code>flexiPageRegions &gt; itemInstances &gt; componentInstance</code> の入れ子で書く。直下に <code>componentInstances</code> と書くと <code>Property 'componentInstances' not valid</code> エラーになる。</blockquote>
+<h3>CustomTab</h3>
+<pre><code>&lt;CustomTab xmlns="http://soap.sforce.com/2006/04/metadata"&gt;
+    &lt;flexiPage&gt;Contract_Inquiry_History&lt;/flexiPage&gt;
+    &lt;label&gt;契約照会履歴&lt;/label&gt;
+    &lt;motif&gt;Custom53: Bank&lt;/motif&gt;
+&lt;/CustomTab&gt;</code></pre>
+<h3>タブの可視性</h3>
+<p>権限セットにタブ設定を足すと、割当ユーザーがタブを見られる：</p>
+<pre><code>&lt;tabSettings&gt;
+    &lt;tab&gt;Contract_Inquiry_History&lt;/tab&gt;
+    &lt;visibility&gt;Visible&lt;/visibility&gt;
+&lt;/tabSettings&gt;</code></pre>
+<h2>5-3 画面を開く</h2>
+<pre><code>sf org open --path "lightning/n/Contract_Inquiry_History"</code></pre>
+<ul>
+<li><code>lightning/n/&lt;タブ API 名&gt;</code> でそのタブを直接開く。</li>
+<li>ブラウザが org のセッションで開き、契約照会履歴の画面が表示される。</li>
+</ul>
+<h2>5-4 サンプルデータの投入</h2>
+<p>画面に出すデータは、バージョン管理したい。<code>data/Contracts.json</code> に契約を定義し：</p>
+<pre><code>sf data import tree --files "data/Contracts.json"
+
+# 確認
+sf data query --query "SELECT COUNT() FROM Contract__c"</code></pre>
+<h2>この章で覚えること</h2>
+<ol>
+<li><code>sf project deploy start</code> でデプロイ。失敗時は <code>--json</code> で <code>componentFailures</code> を確認。</li>
+<li>内部プレビューは <strong>FlexiPage + CustomTab</strong> が手軽。<code>sf org open --path lightning/n/タブ名</code> で開く。</li>
+<li>FlexiPage のコンポーネントは <strong><code>itemInstances &gt; componentInstance</code></strong> の入れ子（罠）。</li>
+<li>サンプルデータは <strong><code>sf data import tree</code></strong> でファイルから投入でき、Git で管理できる。</li>
+</ol>
+
+</section>
+<section class="chapter">
+<h1>第6章 検索フォーム：命令的 Apex 呼び出し</h1>
+<p>第4章では <code>@wire</code> で契約一覧を「自動的に」取得した。この章では<strong>検索フォーム</strong>を作り、</p>
+<p>ボタンを押したタイミングで Apex を呼ぶ「<strong>命令的（imperative）呼び出し</strong>」を学ぶ。</p>
+<h2>6-1 なぜ @wire ではダメなのか</h2>
+<p><code>@wire</code> は宣言的で便利だが、<strong>引数がユーザー入力で毎回変わる検索には向かない</strong>。</p>
+<table>
+<thead><tr><th></th><th><code>@wire</code>（宣言的）</th><th>命令的（imperative）</th></tr></thead>
+<tbody>
+<tr><td>呼ばれるタイミング</td><td>ページ表示時・引数変化時に<strong>自動</strong></td><td>自分で好きな時に呼ぶ（ボタン押下など）</td></tr>
+<tr><td>キャッシュ</td><td>できる（<code>cacheable=true</code> 必須）</td><td>しない</td></tr>
+<tr><td>向いている用途</td><td>読み取り・固定条件の一覧</td><td>検索・登録・更新など</td></tr>
+<tr><td>戻り値の受け方</td><td>プロパティに自動注入</td><td><code>Promise</code>（<code>.then/.catch</code>）</td></tr>
+</tbody></table>
+<blockquote>💡 覚え方：<strong>「表示したら勝手に取る」なら @wire、「押したら取る」なら命令的</strong>。</blockquote>
+<h2>6-2 Apex 側：バインド変数で安全に検索する</h2>
+<p><code>ContractController</code> に検索メソッドを追加した。ポイントは3つ。</p>
+<pre><code>@AuraEnabled
+public static List&lt;Contract__c&gt; searchContracts(
+    String holderName, String productType, String status,
+    Date dateFrom, Date dateTo
+) {
+    String soql = 'SELECT Id, Name, ... FROM Contract__c';
+
+    List&lt;String&gt; conditions = new List&lt;String&gt;();
+    Map&lt;String, Object&gt; binds = new Map&lt;String, Object&gt;();
+
+    if (String.isNotBlank(holderName)) {
+        conditions.add('HolderName__c LIKE :holderName');
+        binds.put('holderName', '%' + holderName + '%');   // 部分一致
+    }
+    if (String.isNotBlank(productType)) {
+        conditions.add('ProductType__c = :productType');
+        binds.put('productType', productType);
+    }
+    // status / dateFrom / dateTo も同様に足す ...
+
+    if (!conditions.isEmpty()) {
+        soql += ' WHERE ' + String.join(conditions, ' AND ');
+    }
+    soql += ' ORDER BY ContractDate__c DESC';
+
+    return Database.queryWithBinds(soql, binds, AccessLevel.USER_MODE);
+}</code></pre>
+<p><strong>① <code>cacheable</code> を付けない</strong></p>
+<p>検索は引数で結果が変わるので、キャッシュしてはいけない。<code>@AuraEnabled</code> だけにする。</p>
+<p>→ これにより LWC からは自動的に「命令的呼び出し」になる。</p>
+<p><strong>② 値は必ずバインド変数（<code>:name</code>）で渡す</strong></p>
+<p><code>'... WHERE HolderName__c = \'' + holderName + '\''</code> のように<strong>文字列連結で値を埋めるのは厳禁</strong>。</p>
+<p>SOQL インジェクション（不正な入力でクエリを乗っ取られる）の原因になる。</p>
+<p><code>Database.queryWithBinds(soql, binds, ...)</code> に <code>binds</code> マップで渡せば安全。</p>
+<p><strong>③ <code>AccessLevel.USER_MODE</code></strong></p>
+<p>第3章の <code>WITH USER_MODE</code> と同じ効果。実行ユーザーの CRUD/FLS を自動適用する。</p>
+<blockquote>⚠️ 踩坑：入力された条件だけを WHERE に足すのがコツ。全部を無条件に <code>AND</code> でつなぐと、</blockquote>
+<blockquote>空欄の項目まで「空文字と一致」を要求してしまい 0 件になる。</blockquote>
+<h2>6-3 LWC 側：import と命令的呼び出し</h2>
+<h3>import の書き方（@wire と同じ）</h3>
+<pre><code>import searchContracts from '@salesforce/apex/ContractController.searchContracts';</code></pre>
+<h3>呼び出し本体（ここが @wire と違う）</h3>
+<pre><code>runSearch() {
+    this.isLoading = true;
+    searchContracts({
+        holderName: this.holderName,
+        productType: this.productType,
+        status: this.status,
+        dateFrom: this.dateFrom || null,
+        dateTo: this.dateTo || null
+    })
+        .then((data) =&gt; {          // 成功：結果を受け取る
+            this.contracts = data.map((c) =&gt; ({
+                ...c,
+                badgeClass: this.resolveBadgeClass(c.Status__c)
+            }));
+            this.error = undefined;
+        })
+        .catch((error) =&gt; {        // 失敗：エラーを受け取る
+            this.error = error;
+            this.contracts = undefined;
+        })
+        .finally(() =&gt; {           // 成否に関わらず最後に実行
+            this.isLoading = false;
+        });
+}</code></pre>
+<ul>
+<li><strong>引数はオブジェクトで渡す</strong>：<code>searchContracts({ holderName: ... })</code>。</li>
+</ul>
+<p>  キー名は <strong>Apex の引数名と完全一致</strong>させる（<code>holderName</code> など）。</p>
+<ul>
+<li>戻り値は <code>Promise</code>。<code>.then</code>（成功）/ <code>.catch</code>（失敗）/ <code>.finally</code>（後処理）で受ける。</li>
+<li><code>isLoading</code> フラグで「検索中...」表示を出せる。</li>
+</ul>
+<h3>初期表示</h3>
+<p>画面を開いた瞬間に一度検索したいので、<code>connectedCallback</code>（ライフサイクル）で呼ぶ。</p>
+<pre><code>connectedCallback() {
+    this.runSearch();   // 条件空 → 全件表示
+}</code></pre>
+<h2>6-4 入力フォームのバインド</h2>
+<p>LWC の入力は<strong>片方向バインド</strong>。「値を表示」と「変更を受け取る」を別々に書く。</p>
+<pre><code>&lt;input type="text" value={holderName} onchange={handleHolderNameChange} /&gt;</code></pre>
+<pre><code>handleHolderNameChange(event) {
+    this.holderName = event.target.value;   // 手動でプロパティに反映
+}</code></pre>
+<blockquote>React の <code>useState</code> に慣れていると自動反映を期待しがちだが、LWC は</blockquote>
+<blockquote><code>value=</code> で「出す」、<code>onchange=</code> で「受ける」を<strong>明示的に両方書く</strong>必要がある。</blockquote>
+<p>セレクトの選択肢は getter で組み立てて <code>for:each</code> で描画する。</p>
+<pre><code>get statusOptions() {
+    return [{ label: 'すべて', value: '' }]
+        .concat(['有効','手続き中','失効','解約'].map(v =&gt; ({ label: v, value: v })));
+}</code></pre>
+<h2>6-5 動作確認（内部プレビュー）</h2>
+<p>デプロイして、第5章で作った内部プレビュー用タブで確認する。</p>
+<pre><code>sf project deploy start --source-dir "force-app/main/default/classes" --source-dir "force-app/main/default/lwc"
+sf org open --path "lightning/n/Contract_Inquiry_History"</code></pre>
+<p>確認する動き：</p>
+<ol>
+<li>開いた瞬間、全件（7件）が出る。</li>
+<li>ステータス「有効」を選んで検索 → 有効な契約だけに絞られる。</li>
+<li>契約者名に「田中」→ 部分一致でヒットする。</li>
+<li>「クリア」→ 条件が消えて全件に戻る。</li>
+</ol>
+<h2>この章で覚えること</h2>
+<ol>
+<li><strong>「押したら取る」検索は命令的呼び出し</strong>。<code>cacheable</code> を付けず <code>@AuraEnabled</code> だけにする。</li>
+<li>LWC からは <code>searchContracts({ 引数名: 値 })</code> で呼び、戻り値の <code>Promise</code> を <code>.then/.catch/.finally</code> で受ける。</li>
+<li>動的 SOQL でも<strong>値は必ずバインド変数</strong>。文字列連結で埋めない（インジェクション対策）。</li>
+<li>入力フォームは <strong><code>value=</code> で出す・<code>onchange=</code> で受ける</strong>の片方向バインドを両方書く。</li>
+<li>初期表示は <code>connectedCallback</code> で一度呼ぶ。</li>
+</ol>
+
+</section>
+<section class="chapter">
+<h1>第8章 Experience Cloud：建站・导航・发布</h1>
+<p>前面几章都是"内部预览"（App Launcher 里的一个 Tab）。这一章要把契約照会履歴真正</p>
+<p>放进<strong>会员对外访问的网站</strong>里——这才是 MyPage 项目的最终形态。</p>
+<p>这一章<strong>操作大于代码</strong>：Digital Experiences 的启用、建站、导航、组件拖放、权限、发布，</p>
+<p>全部是 Salesforce 管理界面（Setup / Experience Builder）里的点击操作，没有对应的</p>
+<p>CLI 或元数据部署命令可以自动完成，必须在浏览器里手动做。所以这一章会把每一步的</p>
+<p>点击路径写得很详细，照着做就行。</p>
+<h2>8-1 先回顾一个概念：FlexiPage</h2>
+<p>前几章我们已经用过 FlexiPage（<code>Contract_Inquiry_History.flexipage-meta.xml</code>），</p>
+<p>但没有展开讲。这里补充一下，因为 Experience Cloud 的页面本质上也是它。</p>
+<p><strong>FlexiPage = 页面布局的容器</strong>。它只描述"这个页面、这个区域、放哪个组件、按什么顺序"，</p>
+<p>不涉及数据或逻辑。<code>type</code> 属性决定用途：</p>
+<table>
+<thead><tr><th>type</th><th>用途</th><th>编辑器</th></tr></thead>
+<tbody>
+<tr><td><code>AppPage</code></td><td>独立应用页面（第5章内部预览用的就是这个）</td><td>Lightning App Builder</td></tr>
+<tr><td><code>RecordPage</code></td><td>某个对象的记录详情页布局</td><td>Lightning App Builder</td></tr>
+<tr><td><code>HomePage</code></td><td>Lightning 主页布局</td><td>Lightning App Builder</td></tr>
+<tr><td>Experience Cloud 的 Page</td><td>站点里的一个页面</td><td><strong>Experience Builder</strong></td></tr>
+</tbody></table>
+<p>App Builder 和 Experience Builder 是两个不同的编辑器界面，但底层编辑的都是 FlexiPage</p>
+<p>概念（Experience Cloud 里叫法略有不同，但拖组件、摆位置的逻辑完全一样）。</p>
+<p>理解了这一点，Experience Builder 的操作会感觉很熟悉——跟 App Builder 是同一套玩法。</p>
+<h2>8-2 启用 Digital Experiences</h2>
+<blockquote>⚠️ 这一步是<strong>一次性、不可逆</strong>的 org 设置（一旦启用不能关闭），要谨慎但对 Demo 环境没有风险。</blockquote>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li>点右上角 <strong>歯車アイコン（Setup 齿轮图标）</strong> → <strong>設定（Setup）</strong></li>
+<li>左上角 <strong>クイック検索（Quick Find）</strong> 搜索框输入 <code>デジタルエクスペリエンス</code>（Digital Experiences）</li>
+<li>点击 <strong>デジタルエクスペリエンス（Digital Experiences） → 設定（Settings）</strong></li>
+<li>勾选 <strong>デジタルエクスペリエンスを有効化（Enable Digital Experiences）</strong></li>
+<li>会要求你设置一个<strong>域名前缀</strong>（比如 <code>mypage</code>），这个前缀之后会出现在站点访问网址里，</li>
+</ol>
+<p>   例如 <code>https://&lt;你的域名&gt;.my.site.com/mypage</code>。这个前缀<strong>设置后不能修改</strong>，起一个跟项目相关的名字。</p>
+<ol>
+<li>点 <strong>保存（Save）</strong></li>
+</ol>
+<p>保存后，左侧导航会多出 <strong>デジタルエクスペリエンス（Digital Experiences）</strong> 分类。</p>
+<figure class="mockup"><div style="background:#f3f2f2; padding:16px; font-family:'Segoe UI','Yu Gothic',sans-serif;">
+  <div style="max-width:660px; margin:0 auto; background:#fff; border:1px solid #dddbda; border-radius:6px; overflow:hidden;">
+    <div style="display:flex; align-items:center; gap:8px; background:#f3f2f2; border-bottom:1px solid #dddbda; padding:10px 16px; font-size:12px; color:#514f4d;">
+      <span style="color:#706e6b;">設定</span><span style="color:#b0adab;">›</span>
+      <span style="color:#080707;">デジタルエクスペリエンス</span><span style="color:#b0adab;">›</span>
+      <span style="color:#080707;">設定</span>
+    </div>
+    <div style="padding:22px 24px;">
+      <div style="font-size:20px; color:#080707; margin-bottom:4px;">デジタルエクスペリエンス</div>
+      <div style="font-size:13px; color:#706e6b; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid #ecebea;">設定</div>
+      <label style="display:flex; align-items:flex-start; gap:10px; margin-bottom:20px;">
+        <span style="width:16px; height:16px; border:1px solid #0176d3; background:#0176d3; border-radius:2px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; flex-shrink:0; margin-top:1px;">✓</span>
+        <span style="font-size:14px; color:#080707;">デジタルエクスペリエンスを有効化</span>
+      </label>
+      <div style="background:#f3f9ff; border:1px solid #cfe3fb; border-radius:4px; padding:12px 14px; margin-bottom:20px;">
+        <div style="font-size:12px; color:#514f4d; margin-bottom:6px;">デジタルエクスペリエンスドメイン</div>
+        <div style="font-size:14px; color:#080707; font-family:monospace;">mindful-bear-hr9rec-dev-ed.<b style="color:#0176d3;">my.site.com</b></div>
+        <div style="font-size:11px; color:#c23934; margin-top:8px;">⚠ 一度有効化すると無効化できません。ドメインは後から変更不可。</div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:16px; border-top:1px solid #ecebea;">
+        <span style="font-size:13px; color:#0176d3; border:1px solid #dddbda; background:#fff; border-radius:4px; padding:7px 18px;">キャンセル</span>
+        <span style="font-size:13px; color:#fff; background:#0176d3; border-radius:4px; padding:7px 18px;">保存</span>
+      </div>
+    </div>
+  </div>
+</div><figcaption>デジタルエクスペリエンスを有効化（8-2）</figcaption></figure>
+<blockquote>上图是该设置页的示意图（イメージ图，非真实截图）。</blockquote>
+<h2>8-3 创建站点</h2>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li>設定（Setup） → クイック検索（Quick Find） 搜索 <code>すべてのサイト</code>（All Sites，在 デジタルエクスペリエンス 分类下）</li>
+<li>点击 <strong>新規（New）</strong></li>
+<li>模板选择 <strong><code>Build Your Own (LWR)</code></strong>（日文界面里也是这个英文混排名称，没有"独自に構築"的日文译名）</li>
+</ol>
+<p>   - LWR = Lightning Web Runtime，是目前 Salesforce 推荐的现代站点模板，性能好、组件基于 LWC，</p>
+<p>     跟我们已经写好的 <code>contractInquiryHistory</code> 天然契合。</p>
+<p>   - 不要选 Aura 时代的旧模板（カスタマーサービス／Customer Service、パートナーセントラル／Partner Central 等），那些是别的场景用的重量级模板。</p>
+<ol>
+<li>点击 <strong>使用を開始する（Get Started）</strong></li>
+<li>输入站点名称（比如 <code>MyPage</code>），确认 URL 路径（会基于 8-2 设置的域名前缀自动生成）</li>
+<li>点击 <strong>作成（Create）</strong> 完成创建</li>
+<li>等待站点初始化——会有进度条，通常 1〜3 分钟，请耐心等待，不要中途刷新页面</li>
+</ol>
+<p>站点建好后会自动跳转到站点管理首页。</p>
+<figure class="mockup"><div style="background:#f3f2f2; padding:16px; font-family:'Segoe UI','Yu Gothic',sans-serif;">
+  <div style="max-width:680px; margin:0 auto; background:#fff; border:1px solid #dddbda; border-radius:6px; overflow:hidden;">
+    <div style="background:#032d60; color:#fff; padding:14px 20px; display:flex; align-items:center; justify-content:space-between;">
+      <span style="font-size:16px;">新しいエクスペリエンスを作成</span><span style="font-size:16px; opacity:.8;">✕</span>
+    </div>
+    <div style="display:flex;">
+      <div style="width:150px; border-right:1px solid #ecebea; padding:16px 12px; font-size:12px; color:#514f4d;">
+        <div style="color:#080707; font-weight:600; margin-bottom:10px;">カテゴリ</div>
+        <div style="padding:6px 8px; background:#eef4ff; color:#0176d3; border-radius:4px; margin-bottom:4px;">すべて</div>
+        <div style="padding:6px 8px;">IT</div>
+        <div style="padding:6px 8px;">マーケティング</div>
+        <div style="padding:6px 8px;">サービス</div>
+      </div>
+      <div style="flex:1; padding:16px; display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div style="border:2px solid #0176d3; border-radius:6px; overflow:hidden;">
+          <div style="height:96px; background:linear-gradient(135deg,#e8f0fe,#d3e3fc); display:flex; align-items:center; justify-content:center; color:#0176d3; font-size:26px;">▧</div>
+          <div style="padding:10px 12px;"><div style="font-size:13px; color:#080707; font-weight:600;">Build Your Own (LWR)</div><div style="font-size:11px; color:#706e6b; margin-top:3px;">白紙から構築・高速・LWC ベース</div></div>
+        </div>
+        <div style="border:1px solid #dddbda; border-radius:6px; overflow:hidden;">
+          <div style="height:96px; background:#f3f2f2; display:flex; align-items:center; justify-content:center; color:#b0adab; font-size:26px;">▧</div>
+          <div style="padding:10px 12px;"><div style="font-size:13px; color:#080707;">マイクロサイト (LWR)</div><div style="font-size:11px; color:#706e6b; margin-top:3px;">小規模な単一ページ向け</div></div>
+        </div>
+        <div style="border:1px solid #dddbda; border-radius:6px; overflow:hidden;">
+          <div style="height:96px; background:#f3f2f2; display:flex; align-items:center; justify-content:center; color:#b0adab; font-size:26px;">▧</div>
+          <div style="padding:10px 12px;"><div style="font-size:13px; color:#080707;">カスタマーサービス</div><div style="font-size:11px; color:#706e6b; margin-top:3px;">Aura・重量級（今回は使わない）</div></div>
+        </div>
+        <div style="border:1px solid #dddbda; border-radius:6px; overflow:hidden;">
+          <div style="height:96px; background:#f3f2f2; display:flex; align-items:center; justify-content:center; color:#b0adab; font-size:26px;">▧</div>
+          <div style="padding:10px 12px;"><div style="font-size:13px; color:#080707;">パートナーセントラル</div><div style="font-size:11px; color:#706e6b; margin-top:3px;">Aura・パートナー向け</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:14px 20px; background:#f3f2f2; border-top:1px solid #dddbda; display:flex; align-items:center; justify-content:space-between;">
+      <span style="font-size:12px; color:#706e6b;">選択中：<b style="color:#080707;">Build Your Own (LWR)</b></span>
+      <span style="font-size:13px; color:#fff; background:#0176d3; border-radius:4px; padding:8px 20px;">使用を開始する</span>
+    </div>
+  </div>
+</div><figcaption>新規サイト作成・テンプレート選択（8-3）</figcaption></figure>
+<blockquote>上图是模板选择页的示意图（イメージ图，非真实截图）。</blockquote>
+<h2>8-4 进入 Experience Builder，规划页面结构</h2>
+<p>我们要实现的导航结构：</p>
+<pre><code>MyPage
+├── ホーム              空
+├── 契約照会
+│   ├── 契約一覧         空
+│   ├── 契約詳細         空
+│   └── 契約照会履歴 ★   放 contractInquiryHistory 组件
+├── 保全手続き          空
+├── お知らせ            空
+└── お問い合わせ        空</code></pre>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li>站点管理首页点击 <strong>ビルダー（Builder）</strong>（或者：設定（Setup） → すべてのサイト（All Sites） → 站点右侧下拉 → <strong>ビルダー（Builder）</strong>），进入 <strong>Experience Builder</strong></li>
+<li>默认已经有一个 <strong>ホーム（Home）</strong> 页面（对应上面的"ホーム"，先留空即可，不用改）</li>
+<li>左侧面板找到 <strong>ページ（Pages）</strong> 图标（页面堆叠图标）</li>
+<li>点击 <strong>+ 新規ページ（New Page）</strong>，依次创建以下<strong>空白页面</strong>（每次都选「標準ページ／Standard Page」空白模板）：</li>
+</ol>
+<p>   - <code>保全手続き</code></p>
+<p>   - <code>お知らせ</code></p>
+<p>   - <code>お問い合わせ</code></p>
+<p>   - <code>契約一覧</code></p>
+<p>   - <code>契約詳細</code></p>
+<p>   - <code>契約照会履歴</code></p>
+<ol>
+<li>每次新建页面时，Builder 会问页面名称和 URL 路径，直接用中文/日文页面名，URL 路径用英文/拼音（比如 <code>contract-inquiry-history</code>）即可</li>
+</ol>
+<blockquote>💡 先都建成空白页，逻辑上和"占位符"是一样的——这跟 CLAUDE.md 里说的"他は空プレースホルダ"完全对应。</blockquote>
+<figure class="mockup"><div style="background:#f3f2f2; padding:16px; font-family:'Segoe UI','Yu Gothic',sans-serif;">
+  <div style="max-width:420px; margin:0 auto; background:#fff; border:1px solid #c9c7c5; border-radius:6px; overflow:hidden; display:flex;">
+    <div style="width:44px; background:#04326b; display:flex; flex-direction:column; align-items:center; padding-top:12px; gap:16px; color:#cfe0f5;">
+      <span style="opacity:.7;">⚡</span><span style="opacity:.7;">✏️</span>
+      <span style="background:#0b60c4; padding:7px; border-radius:5px;">☰</span><span style="opacity:.7;">⚙️</span>
+    </div>
+    <div style="flex:1; padding:14px 16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <span style="font-size:14px; color:#080707;">ページ</span>
+        <span style="font-size:12px; color:#0176d3; border:1px solid #0176d3; border-radius:4px; padding:4px 8px;">＋ 新規ページ</span>
+      </div>
+      <div style="height:28px; border:1px solid #dddbda; border-radius:4px; display:flex; align-items:center; padding:0 8px; color:#b0adab; font-size:12px; margin-bottom:12px;">🔍 ページを検索</div>
+      <div style="display:flex; flex-direction:column; gap:4px; font-size:13px; color:#514f4d;">
+        <div style="padding:7px 10px; background:#f4f6fe; border-radius:4px; color:#080707;">🏠 ホーム</div>
+        <div style="padding:7px 10px;">契約一覧</div>
+        <div style="padding:7px 10px;">契約詳細</div>
+        <div style="padding:7px 10px;">契約照会履歴</div>
+        <div style="padding:7px 10px;">保全手続き</div>
+        <div style="padding:7px 10px;">お知らせ</div>
+        <div style="padding:7px 10px;">お問い合わせ</div>
+      </div>
+    </div>
+  </div>
+</div><figcaption>ページパネルで空白ページを作成（8-4）</figcaption></figure>
+<blockquote>上图是ページ面板（左侧 ☰ 图标）的示意图。</blockquote>
+<h2>8-5 配置导航菜单（父子层级）</h2>
+<p>每个菜单项本质上是"一个显示名字 + 一个类型"：</p>
+<table>
+<thead><tr><th>类型</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><strong>サイトページ（Site Page）</strong></td><td>点击会跳转到某个已建好的页面</td></tr>
+<tr><td><strong>メニューの表示ラベル（Menu Display Label）</strong></td><td>纯分组标题，<strong>点击不跳转</strong>，只用来"挂"子菜单，作为父节点</td></tr>
+</tbody></table>
+<p>"契約照会"要做成"点击展开下拉，里面是契約一覧/契約詳細/契約照会履歴"的效果，所以它本身类型要选</p>
+<p><strong>メニューの表示ラベル</strong>（不是 Existing Page），真正能点进去的是它的三个子项。</p>
+<p><strong>管理界面操作（分两步走，不要想着一次到位）：</strong></p>
+<ol>
+<li>Experience Builder 左侧竖排图标最下面的 <strong>設定（歯車アイコン／Settings）</strong> → 左侧展开面板选 <strong>ナビゲーション（Navigation）</strong></li>
+<li>站点默认已经有一个 <strong><code>Default Navigation</code></strong> 菜单（已绑定在页头显示），</li>
+</ol>
+<p>   点击它这一行（或右侧 ▼）直接编辑，<strong>不需要</strong>点"+ ナビゲーションメニューを追加"另建一个</p>
+<p>   （另建的菜单不会自动出现在页头，对新手反而更容易搞混）。</p>
+<ol>
+<li>每个菜单项右侧有个 <strong>一般公開（Public）</strong> 勾选框：勾选＝未登录的访客也能在导航栏里看到这一项；</li>
+</ol>
+<p>   不勾＝只有登录会员才能看到这个入口。<strong>这只影响导航栏的可见性，不是真正的数据权限</strong>——</p>
+<p>   真正的数据访问权限由 8-7 的对象权限（FLS）决定。由于"契約照会"整组都是会员专属功能，</p>
+<p>   建议这里<strong>不勾选一般公開</strong>，让访客在导航栏里根本看不到这个入口。</p>
+<p><strong>第一步：先把8个菜单项都建成平级</strong>（不管父子关系），每次点一次</p>
+<p><strong>+ メニュー項目を追加（Add Menu Item）</strong>，建出后点击它、在右侧属性面板填 Label 和 Type：</p>
+<ul>
+<li><code>ホーム</code> → サイトページ（Site Page） → ホーム</li>
+<li><code>契約照会</code> → <strong>メニューの表示ラベル（Menu Display Label）</strong>（注意不是 サイトページ）</li>
+<li><code>契約一覧</code> → サイトページ（Site Page） → 契約一覧</li>
+<li><code>契約詳細</code> → サイトページ（Site Page） → 契約詳細</li>
+<li><code>契約照会履歴</code> → サイトページ（Site Page） → 契約照会履歴</li>
+<li><code>保全手続き</code> → サイトページ（Site Page） → 保全手続き</li>
+<li><code>お知らせ</code> → サイトページ（Site Page） → お知らせ</li>
+<li><code>お問い合わせ</code> → サイトページ（Site Page） → お問い合わせ</li>
+</ul>
+<p>这一步做完，中间「メニュー構造」列表里应该是<strong>8个平级项</strong>，还没有缩进关系。</p>
+<p><strong>第二步：把 <code>契約一覧</code>／<code>契約詳細</code>／<code>契約照会履歴</code> 拖到 <code>契約照会</code> 下面变成子级</strong>——</p>
+<p>鼠标按住该行左侧的拖拽手柄，往下拖到 <code>契約照会</code> 这一行的<strong>正下方</strong>，松手时会自动缩进，</p>
+<p>表示变成了子项。对另外两项重复同样动作。拖完之后应该长这样（缩进的就是子项）：</p>
+<pre><code>ホーム
+契約照会
+  契約一覧      ← 缩进＝子项
+  契約詳細      ← 缩进＝子项
+  契約照会履歴  ← 缩进＝子项
+保全手続き
+お知らせ
+お問い合わせ</code></pre>
+<ol>
+<li>确认顺序跟上面一致（不一致就继续拖拽调整）</li>
+<li>点击 <strong>メニューを保存（Save Menu）</strong></li>
+</ol>
+<figure class="mockup"><div style="background:#f3f2f2; padding:16px; font-family:'Segoe UI','Yu Gothic',sans-serif;">
+  <div style="max-width:640px; margin:0 auto; background:#fff; border-radius:8px; box-shadow:0 2px 12px rgba(0,0,0,.15); overflow:hidden;">
+    <div style="padding:18px 24px; border-bottom:1px solid #e5e5e5; text-align:center; position:relative;">
+      <span style="font-size:19px; color:#080707;">メニューエディター</span>
+      <span style="position:absolute; right:20px; top:16px; color:#706e6b; font-size:18px;">✕</span>
+    </div>
+    <div style="padding:20px 24px;">
+      <div style="font-size:12px; color:#3e3e3c; margin-bottom:4px;"><span style="color:#c23934;">*</span> メニュー名</div>
+      <div style="height:36px; border:1px solid #dddbda; border-radius:4px; background:#ecebea; display:flex; align-items:center; padding:0 12px; color:#514f4d; font-size:14px; margin-bottom:20px;">Default Navigation</div>
+      <div style="display:flex; gap:20px;">
+        <div style="flex:1;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <span style="font-size:13px; color:#3e3e3c;">メニュー構造</span>
+            <span style="font-size:12px; color:#0176d3; border:1px solid #0176d3; border-radius:4px; padding:4px 8px; white-space:nowrap;">＋ メニュー項目を追加</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; font-size:13px;">
+            <div style="display:flex; align-items:center; gap:8px; border:1px solid #dddbda; border-radius:4px; padding:8px 10px; color:#514f4d;"><span style="color:#c9c7c5;">☰</span><span>ホーム</span><span style="margin-left:auto; color:#b0adab;">🏠</span></div>
+            <div style="display:flex; align-items:center; gap:8px; border:1px solid #1b96ff; border-radius:4px; padding:8px 10px; background:#eef4ff; color:#080707;"><span style="color:#c9c7c5;">☰</span><span>契約照会</span><span style="margin-left:auto; font-size:11px; color:#0176d3;">表示ラベル</span></div>
+            <div style="display:flex; align-items:center; gap:8px; border:1px solid #dddbda; border-radius:4px; padding:8px 10px 8px 28px; color:#514f4d; margin-left:20px; background:#fafafa;"><span style="color:#c9c7c5;">☰</span><span>契約一覧</span></div>
+            <div style="display:flex; align-items:center; gap:8px; border:1px solid #dddbda; border-radius:4px; padding:8px 10px 8px 28px; color:#514f4d; margin-left:20px; background:#fafafa;"><span style="color:#c9c7c5;">☰</span><span>契約詳細</span></div>
+            <div style="display:flex; align-items:center; gap:8px; border:1px solid #dddbda; border-radius:4px; padding:8px 10px 8px 28px; color:#514f4d; margin-left:20px; background:#fafafa;"><span style="color:#c9c7c5;">☰</span><span>契約照会履歴 ★</span></div>
+            <div style="display:flex; align-items:center; gap:8px; border:1px solid #dddbda; border-radius:4px; padding:8px 10px; color:#514f4d;"><span style="color:#c9c7c5;">☰</span><span>保全手続き</span></div>
+            <div style="display:flex; align-items:center; gap:8px; border:1px solid #dddbda; border-radius:4px; padding:8px 10px; color:#514f4d;"><span style="color:#c9c7c5;">☰</span><span>お知らせ</span></div>
+            <div style="display:flex; align-items:center; gap:8px; border:1px solid #dddbda; border-radius:4px; padding:8px 10px; color:#514f4d;"><span style="color:#c9c7c5;">☰</span><span>お問い合わせ</span></div>
+          </div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:13px; color:#3e3e3c; margin-bottom:10px;">メニュー項目</div>
+          <div style="font-size:12px; color:#3e3e3c; margin-bottom:4px;"><span style="color:#c23934;">*</span> 名前</div>
+          <div style="height:34px; border:1px solid #dddbda; border-radius:4px; display:flex; align-items:center; padding:0 10px; color:#080707; font-size:13px; margin-bottom:14px;">契約照会</div>
+          <div style="font-size:12px; color:#3e3e3c; margin-bottom:4px;"><span style="color:#c23934;">*</span> 種別</div>
+          <div style="height:34px; border:1px solid #dddbda; border-radius:4px; display:flex; align-items:center; justify-content:space-between; padding:0 10px; color:#080707; font-size:13px; margin-bottom:14px;"><span>メニューの表示ラベル</span><span style="color:#706e6b;">▾</span></div>
+          <div style="display:flex; align-items:center; gap:6px; font-size:13px; color:#514f4d;"><span style="width:14px; height:14px; border:1px solid #b0adab; border-radius:2px; display:inline-block;"></span>一般公開</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:14px 24px; background:#f3f2f2; border-top:1px solid #e5e5e5; display:flex; justify-content:flex-end; gap:10px;">
+      <span style="font-size:13px; color:#0176d3; border:1px solid #dddbda; background:#fff; border-radius:4px; padding:7px 16px;">キャンセル</span>
+      <span style="font-size:13px; color:#fff; background:#0176d3; border-radius:4px; padding:7px 16px;">メニューを保存</span>
+    </div>
+  </div>
+</div><figcaption>メニューエディター 完成状態（8-5）</figcaption></figure>
+<blockquote>上图是拖拽缩进完成后的目标状态（イメージ图，基于实际界面还原）。</blockquote>
+<h2>8-5b 把菜单绑定到页面的 Header（容易漏掉的一步！）</h2>
+<p><strong>这一步很关键，非常容易被忽略</strong>：8-5 只是把 <code>Default Navigation</code> 这个菜单<strong>定义</strong>好了，</p>
+<p>但<strong>菜单编辑好 ≠ 自动出现在页面上</strong>。<code>Build Your Own (LWR)</code> 模板从空白开始，</p>
+<p>Header（页头）区域不会自动放好导航组件，需要你**手动把「ナビゲーションメニュー（Navigation Menu）」</p>
+<p>这个组件拖进 Header 区域**，再告诉它要显示哪个菜单。</p>
+<p>不做这一步的后果就是：菜单在设置里存在，但 Preview／发布后的页面上完全看不到它。</p>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li>Experience Builder 左侧点击 <strong>☰ ページ（Pages）</strong> 面板，找到 <strong>ヘッダー（Header）</strong></li>
+</ol>
+<p>   （页头是所有页面共用的区域，跟单个 Page 分开管理）</p>
+<ol>
+<li>左侧切回 <strong>⚡ コンポーネント（Components）</strong> 面板，找到 <strong>ナビゲーションメニュー（Navigation Menu）</strong> 组件</li>
+<li>把它<strong>拖进 Header 画布区域</strong>（如果 Header 目前是空的，会有一个可放置的提示区域）</li>
+<li>拖入后点击选中这个组件，右侧会弹出属性面板，找到 <strong>ナビゲーションメニュー</strong> 下拉框，</li>
+</ol>
+<p>   选择 8-5 建好的 <strong><code>Default Navigation</code></strong></p>
+<ol>
+<li>点击 <strong>保存（Save）</strong></li>
+<li>用右上角 <strong>プレビュー（Preview）</strong> 确认——这时页头应该能看到完整的层级导航</li>
+</ol>
+<p>   （ホーム / 契約照会▾ / 保全手続き / お知らせ / お問い合わせ）</p>
+<blockquote>💡 这也解释了为什么之前 Preview 看不到层级：菜单的"内容"和菜单的"展示位置"是两件独立的事，</blockquote>
+<blockquote>都要配置才会生效。</blockquote>
+<h2>8-6 把 contractInquiryHistory 组件放进页面</h2>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li>左侧 <strong>ページ（Pages）</strong> 面板，点击进入 <code>契約照会履歴</code> 页面</li>
+<li>左侧组件面板（<strong>コンポーネント／Components</strong>），滚动或搜索找到 <strong>カスタムコンポーネント（Custom Components）</strong> 分类</li>
+<li>找到 <code>contractInquiryHistory</code>（我们已经在 meta.xml 里声明了 <code>lightningCommunity__Page</code> target，所以这里能搜到）</li>
+<li>把它<strong>拖到页面主体区域</strong>（ページキャンバス／Page canvas 中间的空白区域）</li>
+<li>点击右上角 <strong>プレビュー（Preview）</strong> 预览效果——应该能看到检索表单和契约列表</li>
+<li>点击 <strong>保存（Save）</strong></li>
+</ol>
+<figure class="mockup"><div style="background:#f3f2f2; padding:14px; font-family:'Segoe UI','Yu Gothic',sans-serif;">
+  <div style="max-width:700px; margin:0 auto; background:#fff; border:1px solid #c9c7c5; border-radius:6px; overflow:hidden;">
+    <div style="background:#032d60; color:#fff; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; font-size:12px;">
+      <div style="display:flex; align-items:center; gap:12px;"><span>☰</span><span style="opacity:.85;">契約照会履歴 ▾</span><span style="opacity:.6;">↻</span></div>
+      <div style="display:flex; align-items:center; gap:14px;"><span style="opacity:.7;">🖥</span><span style="opacity:.7;">?</span><span style="border:1px solid #5c86c4; border-radius:4px; padding:3px 12px;">プレビュー</span><span style="background:#0176d3; border-radius:4px; padding:3px 12px;">公開</span></div>
+    </div>
+    <div style="display:flex; height:340px;">
+      <div style="width:44px; background:#04326b; display:flex; flex-direction:column; align-items:center; padding-top:12px; gap:16px; color:#cfe0f5;">
+        <span style="background:#0b60c4; padding:7px; border-radius:5px;">⚡</span><span style="opacity:.7;">✏️</span><span style="opacity:.7;">☰</span><span style="opacity:.7;">⚙️</span>
+      </div>
+      <div style="width:210px; border-right:1px solid #dddbda; padding:12px;">
+        <div style="height:30px; border:1px solid #dddbda; border-radius:4px; display:flex; align-items:center; padding:0 8px; color:#b0adab; font-size:12px; margin-bottom:12px;">🔍 コンポーネントを検索</div>
+        <div style="font-size:11px; color:#706e6b; margin-bottom:6px;">カスタムコンポーネント</div>
+        <div style="border:1px solid #0176d3; background:#eef4ff; border-radius:5px; padding:9px 10px; margin-bottom:8px; box-shadow:0 2px 6px rgba(1,118,211,.25);"><div style="font-size:12px; color:#080707;">▦ contractInquiryHistory</div></div>
+        <div style="border:1px solid #ecebea; border-radius:5px; padding:9px 10px; color:#706e6b;"><div style="font-size:12px;">▦ その他のLWC…</div></div>
+        <div style="font-size:22px; color:#0176d3; text-align:center; margin-top:14px;">⤵ ドラッグ</div>
+      </div>
+      <div style="flex:1; background:#f9f9f9; padding:16px;">
+        <div style="border:1px dashed #c9c7c5; text-align:center; font-size:11px; color:#969492; padding:5px; margin-bottom:8px;">列 1</div>
+        <div style="border:2px dashed #0176d3; background:#eef7ff; border-radius:6px; height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#0176d3;">
+          <div style="font-size:30px; margin-bottom:8px;">＋</div><div style="font-size:13px;">ここにドロップ</div><div style="font-size:11px; color:#706e6b; margin-top:4px;">contractInquiryHistory を配置</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><figcaption>コンポーネントをページにドラッグ（8-6）</figcaption></figure>
+<blockquote>上图是拖组件到画布的示意图（イメージ图）。</blockquote>
+<blockquote>如果搜不到这个组件，回去检查 <code>contractInquiryHistory.js-meta.xml</code> 的 <code>targets</code> 是否包含</blockquote>
+<blockquote><code>lightningCommunity__Page</code>（第4章踩过的坑，我们已经加了，正常情况不会遇到）。</blockquote>
+<h2>8-7 权限配置（重要，否则会员看到空白/报错）</h2>
+<p>契约数据涉及个人信息，<strong>不能对匿名访客（Guest User）开放</strong>，必须要求登录。</p>
+<blockquote>这一节的实际操作路径，是根据本项目 org 里的真实截图核对过的——这个 Trailhead Playground</blockquote>
+<blockquote><strong>没有配置外部/客户类型的 License Profile</strong>，所以走的是「メンバー」画面里<strong>权限集</strong>那一栏，</blockquote>
+<blockquote>不是常见教程里说的"自动生成的 Customer Community Profile"那条路。</blockquote>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li>設定（Setup） → クイック検索（Quick Find） 搜索 <code>デジタルエクスペリエンス</code>（Digital Experiences） → <strong>すべてのサイト（All Sites）</strong> → 找到 <code>MyPage</code> → 点 <strong>管理（Administration）</strong></li>
+<li>左侧点击 <strong>メンバー（Members）</strong>，会看到"メンバー"画面，分两块：</li>
+</ol>
+<p>   - <strong>プロファイルの選択</strong>：<code>選択済みプロファイル</code> 里已经有 <code>システム管理者</code>（保留它，管理员预览需要）；</p>
+<p>     <code>選択可能なプロファイル</code> 如果只显示"--なし--"，说明这个 org 没有额外的外部用户 License Profile，正常，跳过这块</p>
+<p>   - <strong>権限セットを選択</strong>：这才是我们要操作的地方</p>
+<ol>
+<li>在 <strong>利用可能な権限セット</strong> 列表里点选 <code>契約照会アクセス</code>（Contract_Access）</li>
+<li>点中间的 <strong>追加（▶）</strong> 按钮，把它移到右边 <strong>選択済みの権限セット</strong></li>
+<li>点击最下方 <strong>保存（Save）</strong></li>
+</ol>
+<blockquote>💡 这一步的效果：持有 <code>契約照会アクセス</code> 权限集的用户，才能成为这个站点的"成员"、才能登录访问。</blockquote>
+<blockquote>目前 org 里还没有专门的外部会员账号，这一步是<strong>为将来的会员账号预先打通权限</strong>；</blockquote>
+<blockquote>当前用系统管理员账号预览完全没问题。</blockquote>
+<p><strong>另外单独检查 Guest User（访客）没有被误开权限</strong>：</p>
+<ol>
+<li>設定（Setup） → クイック検索（Quick Find） 搜索 <code>プロファイル</code>（Profiles）</li>
+<li>找到 <strong>ゲストユーザープロファイル（Guest User Profile）</strong>（名称通常带 <code>Site Guest User</code>）</li>
+<li>点进去，检查 <strong>オブジェクト設定（Object Settings） → Contract__c</strong>，确认<strong>没有任何</strong>"参照（Read）"等权限</li>
+<li>如果发现有权限，<strong>立刻收回</strong>——这是最常见的安全踩坑（Guest 权限过度开放会导致未登录用户也能读到契约数据）</li>
+</ol>
+<figure class="mockup"><div style="background:#f3f2f2; padding:16px; font-family:'Segoe UI','Yu Gothic',sans-serif;">
+  <div style="max-width:680px; margin:0 auto; background:#fff; border:1px solid #dddbda; border-radius:6px; overflow:hidden;">
+    <div style="padding:14px 20px 0;">
+      <div style="font-size:11px; color:#706e6b;">管理</div>
+      <div style="font-size:20px; color:#080707; margin:2px 0 12px;">MyPage</div>
+      <div style="display:flex; gap:18px; font-size:13px; color:#514f4d; border-bottom:1px solid #ecebea; padding-bottom:10px;">
+        <span>設定</span><span>詳細</span><span style="color:#0176d3; font-weight:600; border-bottom:2px solid #0176d3; padding-bottom:8px;">メンバー</span><span>寄稿者</span>
+      </div>
+    </div>
+    <div style="padding:18px 24px;">
+      <div style="font-size:17px; color:#080707; margin-bottom:4px;">メンバー</div>
+      <div style="font-size:12px; color:#706e6b; margin-bottom:14px;">選択されたプロファイルまたは権限セットを持つすべてのユーザーはメンバーです。</div>
+
+      <div style="font-size:12px; color:#3e3e3c; font-weight:600; margin-bottom:6px;">プロファイルの選択</div>
+      <div style="display:flex; gap:14px; align-items:stretch; margin-bottom:8px;">
+        <div style="flex:1;">
+          <div style="font-size:11px; color:#706e6b; margin-bottom:4px;">選択可能なプロファイル</div>
+          <div style="border:1px solid #dddbda; border-radius:4px; height:54px; font-size:12px; color:#b0adab; padding:6px 10px;">--なし--</div>
+        </div>
+        <div style="width:64px;"></div>
+        <div style="flex:1;">
+          <div style="font-size:11px; color:#706e6b; margin-bottom:4px;">選択済みプロファイル</div>
+          <div style="border:1px solid #dddbda; border-radius:4px; height:54px; font-size:12px; color:#080707; padding:6px 10px;">システム管理者</div>
+        </div>
+      </div>
+
+      <div style="font-size:12px; color:#3e3e3c; font-weight:600; margin:14px 0 6px;">権限セットを選択</div>
+      <div style="display:flex; gap:14px; align-items:stretch;">
+        <div style="flex:1;">
+          <div style="font-size:11px; color:#706e6b; margin-bottom:4px;">利用可能な権限セット</div>
+          <div style="border:1px solid #dddbda; border-radius:4px; height:70px; font-size:12px; color:#514f4d;">
+            <div style="padding:6px 10px; border-bottom:1px solid #f0f0f0;">SCRT2 Integration User</div>
+            <div style="padding:6px 10px; background:#eef4ff; color:#080707; font-weight:600;">契約照会アクセス</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; justify-content:center; gap:8px; width:64px;">
+          <span style="font-size:12px; color:#fff; background:#0176d3; border-radius:4px; padding:5px 4px; text-align:center;">追加 ▶</span>
+          <span style="font-size:12px; color:#706e6b; border:1px solid #dddbda; border-radius:4px; padding:5px 4px; text-align:center;">◀ 削除</span>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:11px; color:#706e6b; margin-bottom:4px;">選択済みの権限セット</div>
+          <div style="border:1px solid #dddbda; border-radius:4px; height:70px; font-size:12px; color:#b0adab; padding:6px 10px;">--なし--</div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-start; gap:10px; margin-top:18px; padding-top:14px; border-top:1px solid #ecebea;">
+        <span style="font-size:13px; color:#0176d3; border:1px solid #dddbda; background:#fff; border-radius:4px; padding:7px 18px;">保存</span>
+        <span style="font-size:13px; color:#706e6b; border:1px solid #dddbda; background:#fff; border-radius:4px; padding:7px 18px;">キャンセル</span>
+      </div>
+    </div>
+  </div>
+</div><figcaption>メンバー画面：権限セットを選択（8-7・実画面ベース）</figcaption></figure>
+<blockquote>上图是「管理｜メンバー」中给权限集分配的示意图（イメージ图）。</blockquote>
+<h2>8-8 预览与发布</h2>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li>Experience Builder 右上角点击 <strong>プレビュー（Preview）</strong>，用测试会员账号登录确认效果</li>
+<li>确认无误后，点击右上角 <strong>公開（Publish）</strong></li>
+<li>会弹出确认对话框，点击 <strong>公開（Publish）</strong> 确认</li>
+<li>发布完成后，Salesforce 会给出正式访问网址（<code>https://&lt;域名前缀&gt;.my.site.com/mypage</code>）</li>
+</ol>
+<figure class="mockup"><div style="background:#f3f2f2; padding:20px; font-family:'Segoe UI','Yu Gothic',sans-serif;">
+  <div style="max-width:420px; margin:0 auto; background:#fff; border-radius:8px; box-shadow:0 2px 12px rgba(0,0,0,.15); overflow:hidden;">
+    <div style="padding:18px 24px; border-bottom:1px solid #e5e5e5; text-align:center; font-size:17px; color:#080707;">サイトを公開しますか？</div>
+    <div style="padding:20px 24px; font-size:13px; color:#514f4d; line-height:1.8;">
+      公開すると、メンバーがこのサイトにアクセスできるようになります。<br>
+      <span style="color:#706e6b;">URL：</span><span style="font-family:monospace; color:#0176d3;">…my.site.com/MyPage</span>
+    </div>
+    <div style="padding:14px 24px; background:#f3f2f2; border-top:1px solid #e5e5e5; display:flex; justify-content:flex-end; gap:10px;">
+      <span style="font-size:13px; color:#0176d3; border:1px solid #dddbda; background:#fff; border-radius:4px; padding:7px 18px;">キャンセル</span>
+      <span style="font-size:13px; color:#fff; background:#0176d3; border-radius:4px; padding:7px 18px;">公開</span>
+    </div>
+  </div>
+</div><figcaption>サイトを公開（8-8）</figcaption></figure>
+<blockquote>上图是发布确认对话框的示意图（イメージ图）。</blockquote>
+<h2>常见踩坑</h2>
+<table>
+<thead><tr><th>现象</th><th>原因</th><th>解决</th></tr></thead>
+<tbody>
+<tr><td>Custom Components 里搜不到 LWC</td><td>meta.xml 缺少 <code>lightningCommunity__Page</code> target</td><td>补上 target，重新部署</td></tr>
+<tr><td>会员登录后页面报"没有权限访问对象"</td><td>Community Profile 没有 <code>Contract__c</code> 的对象权限</td><td>检查 Profile Object Settings + 权限集分配</td></tr>
+<tr><td>Guest 用户也能看到契约数据</td><td>Guest Profile 被误开了对象权限</td><td>立刻收回，只保留登录会员的权限</td></tr>
+<tr><td>域名前缀想改</td><td>前缀一旦保存不可修改</td><td>只能新建站点重新设置，无法就地修改</td></tr>
+</tbody></table>
+<h2>この章で覚えること</h2>
+<ol>
+<li>Experience Cloud 建站/导航/组件配置<strong>全部是管理界面操作</strong>，没有等价的 CLI 命令，必须在</li>
+</ol>
+<p>   Setup 和 Experience Builder 里手动完成。</p>
+<ol>
+<li>Experience Builder 的 Page 本质上和 App Builder 的 FlexiPage 是同一套"布局容器"概念，只是编辑器和上下文不同。</li>
+<li>导航菜单支持父子层级，通过 <strong>メニューの表示ラベル（Menu Display Label）</strong>（纯分组，不跳转）做父节点。</li>
+<li>组件要能在 Experience Cloud 页面里被搜到，<code>.js-meta.xml</code> 的 <code>targets</code> 必须包含 <code>lightningCommunity__Page</code>。</li>
+<li><strong>权限是重灾区</strong>：会员 Profile 要开 <code>Contract__c</code> 权限，Guest Profile 绝对不能开。</li>
+</ol>
+
+</section>
+<section class="chapter">
+<h1>第9章 FAQ（Knowledge）を「お問い合わせ」ページに統合する</h1>
+<p>前章でナビと契約照会履歴ページはできた。この章では<strong>「お問い合わせ」ページ</strong>に、</p>
+<p>よくある質問（FAQ）を Salesforce の <strong>Knowledge（ナレッジ）</strong> 機能で表示する。</p>
+<p><strong>方針確認済み</strong>：</p>
+<ul>
+<li>FAQ は独立メニューを作らず、既存の「お問い合わせ」ページに統合する。</li>
+<li>会員（ログインユーザー）限定公開。<strong>Guest User には Knowledge の権限を一切与えない</strong>。</li>
+</ul>
+<blockquote>⚠️ <strong>界面标签待现场确认</strong>：本章的日文界面标签（ナレッジの設定、データカテゴリグループ、記事一覧 等）</blockquote>
+<blockquote>目前<strong>尚未从官方日文文档或实际界面逐一查证</strong>（相关文档页未能取到正文）。照做时请<strong>以你 org 的实际界面为准</strong>，</blockquote>
+<blockquote>遇到对不上的标签告诉我，我查证后立刻订正。已确认无误的通用词（設定 / 保存 / 公開 / 新規 等）除外。</blockquote>
+<h2>9-1 Knowledge とは</h2>
+<ul>
+<li><strong>Knowledge</strong> は Salesforce 標準の「ナレッジベース／FAQ 記事管理」機能。</li>
+<li>記事は <code>Knowledge__kav</code>（Article Type）というレコードとして保存される。作成・編集・公開は</li>
+</ul>
+<p>  専用の <strong>Knowledge</strong> アプリ（App Launcher から開く）で行う。</p>
+<ul>
+<li><strong>Data Category（データカテゴリ）</strong> で記事を分類できる（例：「契約照会について」「保全手続きについて」）。</li>
+</ul>
+<p>  今回は Demo なので、シンプルに1つのカテゴリだけ使う。</p>
+<ul>
+<li>Experience Cloud には <strong>Knowledge 系コンポーネント</strong>（Article List / Article Content など）が</li>
+</ul>
+<p>  標準で用意されており、Experience Builder で拖拽するだけでページに組み込める。</p>
+<blockquote>💡 契約照会履歴（自分のデータを検索するカスタム LWC）と、FAQ（誰でも同じ内容を読む静的記事）は</blockquote>
+<blockquote>性質が違う。前者はカスタム開発、後者は Salesforce 標準機能を「設定」するだけで済む——</blockquote>
+<blockquote>この違いを意識すると、なぜ FAQ 部分にコードがほとんど出てこないか納得できる。</blockquote>
+<h2>9-2 Knowledge を有効化する</h2>
+<blockquote>⚠️ これも一次設定。一度有効化すると通常は元に戻せない（Demo org なので問題ない）。</blockquote>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li><strong>設定（Setup）</strong>（歯車アイコン）→ クイック検索（Quick Find） に <code>ナレッジの設定</code>（Knowledge Settings） と入力</li>
+<li><strong>ナレッジの設定（Knowledge Settings）</strong> をクリック</li>
+<li>初回は利用規約への同意画面が出る（<strong>ナレッジを有効化（Enable Knowledge）</strong> ボタン）→ 同意して有効化</li>
+<li>有効化後、この設定画面で以下を確認・設定：</li>
+</ol>
+<p>   - <strong>デフォルト言語（Default Language）</strong>：日本語 or 英語（プロジェクトに合わせる。今回は日本語想定）</p>
+<p>   - <strong>記事のバージョン管理</strong>（Yes/No）は Demo なら不要なのでオフのままで良い</p>
+<ol>
+<li>保存（Save）</li>
+</ol>
+<blockquote>Trailhead Playground（Developer Edition ベース）では Knowledge は追加ライセンス不要で使えることが多いが、</blockquote>
+<blockquote>もし有効化ボタンが出ない／グレーアウトしている場合は、org の Edition 制限の可能性があるので</blockquote>
+<blockquote>設定（Setup） → 会社情報（Company Information） で Knowledge ユーザーライセンス数を確認する。</blockquote>
+<h2>9-3 データカテゴリを作る（任意・シンプルに1つ）</h2>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li>設定（Setup） → クイック検索（Quick Find） <code>データカテゴリグループ</code>（Data Category Groups）（Knowledge の下にある場合もある）</li>
+<li><strong>新規カテゴリグループ（New Category Group）</strong> をクリック</li>
+<li>グループ名：例 <code>FAQカテゴリ</code></li>
+<li>トップカテゴリを1つ作る：例 <code>契約照会について</code></li>
+<li><strong>アプリへの追加（Add to Apps）</strong> で、このカテゴリグループを Knowledge に紐付ける</li>
+<li>アクティブ化する（Data Category Group は作成後に <strong>有効化（Activate）</strong> が必要）</li>
+</ol>
+<p>Demo 規模なら、カテゴリは1〜2個で十分。細かく分けすぎない。</p>
+<h2>9-4 FAQ 記事を作成する</h2>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li><strong>アプリケーションランチャー（App Launcher）</strong>（左上の九宫格）→ 検索 <code>ナレッジ</code>（Knowledge） → <strong>ナレッジ（Knowledge）</strong> アプリを開く</li>
+<li><strong>記事（Articles）</strong> タブ → <strong>新規（New）</strong> をクリック</li>
+<li>記事タイプ（Article Type）を選ぶ（デフォルトの <code>Knowledge</code> のままで良い）</li>
+<li>タイトルと本文を入力する。今回のプロジェクトに合わせた例：</li>
+</ol>
+<p>   - 「契約照会履歴はどこで見られますか？」→ 本文で「契約照会 &gt; 契約照会履歴 ページから確認できます」</p>
+<p>   - 「契約日を指定して検索できますか？」→ 「検索フォームの契約日（自）〜（至）で絞り込めます」</p>
+<p>   - 「保全手続きはこのサイトから申請できますか？」→ 現状は準備中である旨を案内</p>
+<ol>
+<li>右側パネルで <strong>データカテゴリ（Data Category）</strong> に 9-3 で作ったカテゴリを割り当てる</li>
+<li><strong>保存（Save）</strong> → 保存すると記事は「下書き（Draft）」状態</li>
+<li>下書きのままでは会員に見えないので、記事一覧から対象記事を選び <strong>公開（Publish）</strong> をクリック</li>
+<li>3〜5件くらい同様に作成・公開する</li>
+</ol>
+<h2>9-5 「お問い合わせ」ページに Knowledge コンポーネントを配置する</h2>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li>Experience Builder に戻る（サイト管理画面 → ビルダー／Builder）</li>
+<li>左側 <strong>ページ（Pages）</strong> パネルから <code>お問い合わせ</code> ページを開く</li>
+<li>左側コンポーネント一覧から探す：</li>
+</ol>
+<p>   - <strong>記事一覧（Article List）</strong>（記事一覧を表示。カテゴリでフィルタ可能）</p>
+<p>   - or <strong>ナレッジ記事の検索候補（Knowledge Article Search Suggestions）</strong>（検索連動タイプ、より高度）</p>
+<p>   - 今回は Demo なのでシンプルな <strong>記事一覧（Article List）</strong> を使う</p>
+<ol>
+<li>ページ上部（お問い合わせフォームの前）にドラッグして配置する</li>
+<li>コンポーネントを選択した状態で、右側プロパティパネルから：</li>
+</ol>
+<p>   - <strong>カテゴリ（Category）</strong>：9-3 で作った <code>契約照会について</code> を指定</p>
+<p>   - 表示件数などの見た目設定を必要に応じて調整</p>
+<ol>
+<li><strong>プレビュー（Preview）</strong> で記事が表示されるか確認</li>
+<li><strong>保存（Save）</strong></li>
+</ol>
+<p>これで「お問い合わせ」ページを開くと、上部に FAQ 記事一覧、下部に元々のお問い合わせフォーム</p>
+<p>（プレースホルダのままでも可）という構成になる。</p>
+<h2>9-6 権限設定（ここが今回のポイント）</h2>
+<p><strong>方針</strong>：FAQ は会員限定公開。Guest には一切権限を与えない。</p>
+<p><strong>管理界面操作：</strong></p>
+<ol>
+<li>設定（Setup） → クイック検索（Quick Find） <code>権限セット</code>（Permission Sets） → 第2章で作った <strong>Contract_Access</strong> を開く</li>
+</ol>
+<p>   （あるいは Knowledge 専用の新しい権限セットを作ってもよい。今回は既存に相乗りせず、</p>
+<p>   <strong><code>Knowledge_Access</code> という新しい権限セット</strong>を作る方が責務が分かれてわかりやすい）</p>
+<ol>
+<li><strong>新規（New）</strong> → 名前 <code>Knowledge_Access</code></li>
+<li><strong>オブジェクト設定（Object Settings） → Knowledge の記事タイプ（例: Knowledge__kav）</strong> で</li>
+</ol>
+<p>   <strong>参照（Read）</strong> 権限を有効にする</p>
+<ol>
+<li>保存後、会員用の Community Profile（第8章で確認した カスタマーコミュニティプロファイル／Customer Community Profile）に</li>
+</ol>
+<p>   紐づくユーザーに、この権限セットを割り当てる</p>
+<ol>
+<li><strong>絶対にやらないこと</strong>：ゲストユーザープロファイル（Guest User Profile） に Knowledge オブジェクトの権限を追加すること。</li>
+</ol>
+<p>   Experience Builder 上でコンポーネントが「Guest でも表示されそう」に見えても、</p>
+<p>   Guest Profile 側でオブジェクト権限がなければ実際には記事が出ない（＝安全側に倒れている）。</p>
+<p>   誤って Guest に権限を足さないよう、8-7 で作った権限チェック習慣をここでも徹底する。</p>
+<h2>常见踏坑</h2>
+<table>
+<thead><tr><th>現象</th><th>原因</th><th>対策</th></tr></thead>
+<tbody>
+<tr><td>Article List に記事が出ない</td><td>記事が Draft のまま（Publish していない）</td><td>記事一覧で Publish を実行</td></tr>
+<tr><td>会員でログインしても記事が見えない</td><td>Community Profile に Knowledge の Object Read 権限がない</td><td>9-6 の権限セットを割当</td></tr>
+<tr><td>データカテゴリを選べない</td><td>Data Category Group が Activate されていない</td><td>9-3 に戻って Activate</td></tr>
+<tr><td>Guest でも記事が見える（危険）</td><td>Guest Profile に誤って Knowledge 権限を付与した</td><td>即座に Guest Profile から該当権限を外す</td></tr>
+</tbody></table>
+<h2>この章で覚えること</h2>
+<ol>
+<li>FAQ は Salesforce 標準の <strong>Knowledge</strong> 機能で実現する。カスタム LWC を書く必要はない。</li>
+<li>記事は <strong>Article Type レコード</strong>として作成・<strong>Data Category</strong> で分類・<strong>Publish</strong> して初めて公開状態になる。</li>
+<li>Experience Builder の <strong>Article List</strong> コンポーネントをページに置くだけで、記事一覧が表示できる。</li>
+<li>権限は<strong>専用の権限セットを新しく作る</strong>のが望ましい（既存の Contract_Access と責務を混ぜない）。</li>
+<li><strong>Guest User には絶対に Knowledge の権限を与えない</strong>——公開範囲の方針（会員限定）を権限設定でも徹底する。</li>
+</ol>
+
+</section>
+
+</body>
+</html>
