@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560">
+  <rect width="960" height="560" rx="18" fill="#f4f6f9"/>
+  <rect x="35" y="25" width="890" height="510" rx="12" fill="#fff" stroke="#c9d3df" stroke-width="2"/>
+  <text x="70" y="68" font-family="Arial, 'Yu Gothic'" font-size="25" font-weight="700" fill="#17365d">レポートビルダー → 検索条件 → データカテゴリ</text>
+  <text x="70" y="118" font-family="Arial, 'Yu Gothic'" font-size="17" font-weight="700" fill="#33475b">データカテゴリグループ</text>
+  <rect x="70" y="135" width="400" height="48" rx="7" fill="#fff" stroke="#9aaaba"/>
+  <text x="90" y="166" font-family="Arial, 'Yu Gothic'" font-size="17" fill="#1d2d3e">FAQ Categories</text>
+  <text x="510" y="118" font-family="Arial, 'Yu Gothic'" font-size="17" font-weight="700" fill="#33475b">検索範囲</text>
+  <rect x="510" y="135" width="370" height="48" rx="7" fill="#fff" stroke="#188038" stroke-width="2"/>
+  <text x="530" y="166" font-family="Arial, 'Yu Gothic'" font-size="17" fill="#188038">以下（指定カテゴリおよび下位）</text>
+  <rect x="70" y="218" width="810" height="230" rx="12" fill="#f7fbff" stroke="#0176d3" stroke-width="2"/>
+  <text x="100" y="256" font-family="Arial, 'Yu Gothic'" font-size="18" font-weight="700" fill="#134f94">All FAQ Categories</text>
+  <line x1="116" y1="268" x2="116" y2="416" stroke="#9aaaba" stroke-width="2"/>
+  <line x1="116" y1="300" x2="150" y2="300" stroke="#9aaaba" stroke-width="2"/>
+  <text x="165" y="307" font-family="Arial, 'Yu Gothic'" font-size="17" font-weight="700" fill="#33475b">Insurance</text>
+  <line x1="180" y1="318" x2="180" y2="388" stroke="#9aaaba" stroke-width="2"/>
+  <line x1="180" y1="345" x2="215" y2="345" stroke="#9aaaba" stroke-width="2"/>
+  <rect x="220" y="321" width="230" height="46" rx="23" fill="#0176d3"/>
+  <text x="335" y="351" text-anchor="middle" font-family="Arial, 'Yu Gothic'" font-size="17" font-weight="700" fill="#fff">Automobile ✓</text>
+  <line x1="180" y1="388" x2="215" y2="388" stroke="#9aaaba" stroke-width="2"/>
+  <text x="230" y="395" font-family="Arial, 'Yu Gothic'" font-size="17" fill="#4c6075">Property</text>
+  <line x1="116" y1="416" x2="150" y2="416" stroke="#9aaaba" stroke-width="2"/>
+  <text x="165" y="423" font-family="Arial, 'Yu Gothic'" font-size="17" fill="#4c6075">Account and Service</text>
+  <rect x="70" y="476" width="810" height="38" rx="8" fill="#fff3cd" stroke="#e0a800"/>
+  <text x="475" y="501" text-anchor="middle" font-family="Arial, 'Yu Gothic'" font-size="16" font-weight="700" fill="#7a5700">Metadata: group=FAQ_Categories · category=Automobile · operator=below</text>
+</svg>

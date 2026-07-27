@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500">
+  <defs>
+    <marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#0176d3"/></marker>
+  </defs>
+  <rect width="960" height="500" rx="18" fill="#f4f6f9"/>
+  <text x="480" y="48" text-anchor="middle" font-family="Arial, 'Microsoft YaHei'" font-size="25" font-weight="700" fill="#17365d">Define Report Records Set</text>
+  <rect x="65" y="105" width="300" height="130" rx="14" fill="#fff" stroke="#0176d3" stroke-width="3"/>
+  <text x="215" y="153" text-anchor="middle" font-family="Arial, 'Microsoft YaHei'" font-size="23" font-weight="700" fill="#134f94">Knowledge</text>
+  <text x="215" y="190" text-anchor="middle" font-family="Arial, 'Microsoft YaHei'" font-size="17" fill="#4c6075">Knowledge__ka</text>
+  <line x1="365" y1="170" x2="580" y2="170" stroke="#0176d3" stroke-width="4" marker-end="url(#a)"/>
+  <text x="472" y="145" text-anchor="middle" font-family="Arial, 'Microsoft YaHei'" font-size="17" font-weight="700" fill="#134f94">Add related object</text>
+  <rect x="595" y="105" width="300" height="130" rx="14" fill="#fff" stroke="#7c4dff" stroke-width="3"/>
+  <text x="745" y="153" text-anchor="middle" font-family="Arial, 'Microsoft YaHei'" font-size="23" font-weight="700" fill="#5b35b5">Knowledge Version</text>
+  <text x="745" y="190" text-anchor="middle" font-family="Arial, 'Microsoft YaHei'" font-size="17" fill="#4c6075">Knowledge__kav</text>
+  <rect x="110" y="280" width="740" height="145" rx="14" fill="#fff" stroke="#c9d3df" stroke-width="2"/>
+  <circle cx="155" cy="328" r="13" fill="#fff" stroke="#9aaaba" stroke-width="2"/>
+  <text x="185" y="335" font-family="Arial, 'Microsoft YaHei'" font-size="17" fill="#4c6075">Each Knowledge record must have at least one related Knowledge Version</text>
+  <circle cx="155" cy="382" r="13" fill="#0176d3"/>
+  <circle cx="155" cy="382" r="5" fill="#fff"/>
+  <text x="185" y="389" font-family="Arial, 'Microsoft YaHei'" font-size="17" font-weight="700" fill="#134f94">Knowledge records may or may not have related Knowledge Version records</text>
+  <rect x="650" y="446" width="200" height="34" rx="17" fill="#dff5e5"/>
+  <text x="750" y="469" text-anchor="middle" font-family="Arial, 'Microsoft YaHei'" font-size="15" font-weight="700" fill="#188038">选择此项 = Outer Join</text>
+</svg>
