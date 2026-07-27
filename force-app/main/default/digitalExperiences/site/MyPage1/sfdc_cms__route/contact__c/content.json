@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "お問い合わせ",
+  "contentBody" : {
+    "activeViewId" : "custom_contact",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-contact",
+    "urlPrefix" : "contact"
+  },
+  "urlName" : "お問い合わせ"
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!-- 契約照会履歴 LWC を載せる Lightning アプリケーションページ（内部プレビュー用） -->
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>contractInquiryHistory</componentName>
+                <identifier>contractInquiryHistory1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>main</name>
+        <type>Region</type>
+    </flexiPageRegions>
+    <masterLabel>契約照会履歴</masterLabel>
+    <template>
+        <name>flexipage:defaultAppHomeTemplate</name>
+    </template>
+    <type>AppPage</type>
+</FlexiPage>

@@ -1,0 +1,5 @@
+{
+  "apiName" : "custom_contract_inquiry_history",
+  "type" : "sfdc_cms__view",
+  "path" : "views"
+}

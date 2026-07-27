@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "契約照会履歴",
+  "contentBody" : {
+    "activeViewId" : "custom_contract_inquiry_history",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-contract-inquiry-history",
+    "urlPrefix" : "contract-inquiry-history"
+  },
+  "urlName" : "契約照会履歴"
+}

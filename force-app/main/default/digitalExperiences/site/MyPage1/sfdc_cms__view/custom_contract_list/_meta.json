@@ -1,0 +1,5 @@
+{
+  "apiName" : "custom_contract_list",
+  "type" : "sfdc_cms__view",
+  "path" : "views"
+}

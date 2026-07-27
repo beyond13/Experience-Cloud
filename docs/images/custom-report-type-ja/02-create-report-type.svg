@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" rx="18" fill="#f4f6f9"/>
+  <rect x="35" y="28" width="890" height="484" rx="12" fill="#fff" stroke="#c9d3df" stroke-width="2"/>
+  <rect x="35" y="28" width="890" height="70" rx="12" fill="#16325c"/>
+  <text x="75" y="72" font-family="Arial, 'Yu Gothic'" font-size="24" font-weight="700" fill="#fff">新規カスタムレポートタイプ</text>
+  <text x="75" y="135" font-family="Arial, 'Yu Gothic'" font-size="17" font-weight="700" fill="#33475b">主オブジェクト</text>
+  <rect x="75" y="150" width="520" height="48" rx="7" fill="#fff" stroke="#1b69c9" stroke-width="3"/>
+  <text x="95" y="181" font-family="Arial, 'Yu Gothic'" font-size="18" fill="#1d2d3e">Knowledge</text>
+  <rect x="620" y="150" width="245" height="48" rx="24" fill="#e8f3ff"/>
+  <text x="742" y="181" text-anchor="middle" font-family="Arial, 'Yu Gothic'" font-size="16" font-weight="700" fill="#134f94">API: Knowledge__ka</text>
+  <text x="75" y="235" font-family="Arial, 'Yu Gothic'" font-size="17" font-weight="700" fill="#33475b">レポートタイプの表示ラベル</text>
+  <rect x="75" y="250" width="790" height="46" rx="7" fill="#fff" stroke="#9aaaba"/>
+  <text x="95" y="280" font-family="Arial, 'Yu Gothic'" font-size="17" fill="#1d2d3e">FAQ Knowledge with Categories</text>
+  <text x="75" y="333" font-family="Arial, 'Yu Gothic'" font-size="17" font-weight="700" fill="#33475b">カテゴリ</text>
+  <rect x="75" y="348" width="360" height="46" rx="7" fill="#fff" stroke="#9aaaba"/>
+  <text x="95" y="378" font-family="Arial, 'Yu Gothic'" font-size="17" fill="#1d2d3e">その他のレポート</text>
+  <text x="505" y="333" font-family="Arial, 'Yu Gothic'" font-size="17" font-weight="700" fill="#33475b">リリース状況</text>
+  <rect x="505" y="348" width="360" height="46" rx="7" fill="#fff" stroke="#188038" stroke-width="2"/>
+  <text x="525" y="378" font-family="Arial, 'Yu Gothic'" font-size="17" fill="#188038">リリース済み</text>
+  <rect x="690" y="438" width="175" height="50" rx="25" fill="#0176d3"/>
+  <text x="777" y="470" text-anchor="middle" font-family="Arial, 'Yu Gothic'" font-size="18" font-weight="700" fill="#fff">保存</text>
+  <rect x="70" y="425" width="510" height="64" rx="9" fill="#fff3cd" stroke="#e0a800"/>
+  <text x="90" y="451" font-family="Arial, 'Yu Gothic'" font-size="16" font-weight="700" fill="#7a5700">重要：表示ラベルが Knowledge のオブジェクトを選択</text>
+  <text x="90" y="476" font-family="Arial, 'Yu Gothic'" font-size="15" fill="#7a5700">Knowledge__kav を主オブジェクトにしない</text>
+</svg>

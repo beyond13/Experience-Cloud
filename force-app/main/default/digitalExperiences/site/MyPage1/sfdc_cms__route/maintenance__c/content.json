@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "保全手続き",
+  "contentBody" : {
+    "activeViewId" : "custom_maintenance",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-maintenance",
+    "urlPrefix" : "maintenance"
+  },
+  "urlName" : "保全手続き"
+}

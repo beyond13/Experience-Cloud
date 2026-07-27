@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!-- FlexiPage を App Launcher から開くためのタブ -->
+    <flexiPage>Contract_Inquiry_History</flexiPage>
+    <label>契約照会履歴</label>
+    <motif>Custom53: Bank</motif>
+</CustomTab>
