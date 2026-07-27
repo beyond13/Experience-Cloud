@@ -1,108 +1,83 @@
 <template>
-    <div class="container">
-        <!-- ヘッダー -->
-        <div class="header">
-            <div>
-                <h1 class="title">契約照会履歴</h1>
-                <p class="subtitle">条件を指定して契約を検索できます</p>
+    <!-- 使用 lightning-card 作为整体容器，自带美观的边框和间距 -->
+    <lightning-card title="契約照会履歴" icon-name="standard:contract">
+        <p class="slds-p-horizontal_small" slot="footer">条件を指定して契約を検索できます</p>
+
+        <!-- 搜索表单 -->
+        <div class="slds-p-horizontal_small">
+            <div class="slds-grid slds-gutters slds-wrap">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3">
+                    <lightning-input label="契約者名" value={holderName} placeholder="田中 太郎"
+                                     onchange={handleHolderNameChange}></lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3">
+                    <lightning-combobox label="商品種別" value={productType} options={productTypeOptions}
+                                        onchange={handleProductTypeChange}></lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3">
+                    <lightning-combobox label="ステータス" value={status} options={statusOptions}
+                                        onchange={handleStatusChange}></lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3">
+                    <lightning-input type="date" label="契約日（自）" value={dateFrom}
+                                     onchange={handleDateFromChange}></lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3">
+                    <lightning-input type="date" label="契約日（至）" value={dateTo}
+                                     onchange={handleDateToChange}></lightning-input>
+                </div>
+            </div>
+            <div class="slds-m-top_medium slds-text-align_right">
+                <lightning-button label="クリア" onclick={handleClear} class="slds-m-right_x-small"></lightning-button>
+                <lightning-button variant="brand" label="検索" onclick={handleSearch}></lightning-button>
             </div>
         </div>
 
-        <!-- 検索フォーム -->
-        <div class="search">
-            <div class="search-grid">
-                <div class="field">
-                    <label class="field-label">契約者名</label>
-                    <input type="text" class="field-input" value={holderName}
-                           placeholder="田中 太郎" onchange={handleHolderNameChange} />
-                </div>
-                <div class="field">
-                    <label class="field-label">商品種別</label>
-                    <select class="field-input" value={productType} onchange={handleProductTypeChange}>
-                        <template for:each={productTypeOptions} for:item="opt">
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                        </template>
-                    </select>
-                </div>
-                <div class="field">
-                    <label class="field-label">ステータス</label>
-                    <select class="field-input" value={status} onchange={handleStatusChange}>
-                        <template for:each={statusOptions} for:item="opt">
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                        </template>
-                    </select>
-                </div>
-                <div class="field">
-                    <label class="field-label">契約日（自）</label>
-                    <input type="date" class="field-input" value={dateFrom} onchange={handleDateFromChange} />
-                </div>
-                <div class="field">
-                    <label class="field-label">契約日（至）</label>
-                    <input type="date" class="field-input" value={dateTo} onchange={handleDateToChange} />
-                </div>
-            </div>
-            <div class="search-actions">
-                <button class="btn btn-clear" onclick={handleClear}>クリア</button>
-                <button class="btn btn-search" onclick={handleSearch}>検索</button>
-            </div>
+        <!-- 摘要和结果 -->
+        <div class="slds-p-around_medium">
+            <p class="slds-m-bottom_medium">検索結果：<strong>{totalCount}</strong> 件</p>
+
+            <!-- 摘要卡片 -->
+            <lightning-layout multiple-rows="true">
+                <lightning-layout-item size="12" small-device-size="4" padding="around-small">
+                    <div class="slds-box slds-text-align_center">{totalCount} <p>契約件数</p></div>
+                </lightning-layout-item>
+                <lightning-layout-item size="12" small-device-size="4" padding="around-small">
+                    <div class="slds-box slds-text-align_center slds-theme_success">{activeCount} <p>有効</p></div>
+                </lightning-layout-item>
+                <lightning-layout-item size="12" small-device-size="4" padding="around-small">
+                    <div class="slds-box slds-text-align_center slds-theme_warning">{pendingCount} <p>手続き中</p></div>
+                </lightning-layout-item>
+            </lightning-layout>
         </div>
 
-        <!-- 検索結果件数 -->
-        <div class="result-count">
-            検索結果：<strong>{totalCount}</strong> 件
-        </div>
-
-        <!-- サマリーカード -->
-        <div class="summary">
-            <div class="summary-card">
-                <div class="summary-label">契約件数</div>
-                <div class="summary-value">{totalCount}</div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-label">有効</div>
-                <div class="summary-value value-success">{activeCount}</div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-label">手続き中</div>
-                <div class="summary-value value-warning">{pendingCount}</div>
-            </div>
-        </div>
-
-        <!-- 検索中 -->
+        <!-- 加载指示器 -->
         <template if:true={isLoading}>
-            <div class="empty">検索中...</div>
+            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
         </template>
 
-        <!-- 契約カード一覧 -->
-        <template if:true={contracts}>
-            <div class="list">
-                <template for:each={contracts} for:item="c">
-                    <div key={c.Id} class="card">
-                        <div class="card-head">
-                            <div>
-                                <div class="card-name">{c.Name}</div>
-                                <div class="card-number">{c.ContractNumber__c}</div>
-                            </div>
-                            <span class={c.badgeClass}>{c.Status__c}</span>
-                        </div>
-                        <div class="card-meta">
-                            <span>商品種別：{c.ProductType__c}</span>
-                            <span>契約日：{c.ContractDate__c}</span>
-                            <span>更新日：{c.RenewalDate__c}</span>
-                        </div>
-                    </div>
-                </template>
-            </div>
+        <!-- 结果列表 -->
+        <template for:each={contracts} for:item="c">
+            <lightning-card key={c.Id} class="slds-m-around_small">
+                <h3 slot="title" class="slds-text-heading_small">{c.Name}</h3>
+                <div slot="actions">
+                    <lightning-badge label={c.Status__c}></lightning-badge>
+                </div>
+                <p class="slds-p-horizontal_small">{c.ContractNumber__c}</p>
+                <div slot="footer" class="slds-p-horizontal_small">
+                    <p>商品種別：{c.ProductType__c}</p>
+                    <p>契約日：<lightning-formatted-date-time value={c.ContractDate__c}></lightning-formatted-date-time></p>
+                    <p>更新日：<lightning-formatted-date-time value={c.RenewalDate__c}></lightning-formatted-date-time></p>
+                </div>
+            </lightning-card>
         </template>
 
-        <!-- データなし -->
+        <!-- 无数据或错误提示 -->
         <template if:true={hasNoData}>
-            <div class="empty">契約データがありません。</div>
+            <div class="slds-align_absolute-center slds-p-around_medium">契約データがありません。</div>
         </template>
-
-        <!-- エラー表示 -->
         <template if:true={error}>
-            <div class="error">データの取得に失敗しました。</div>
+            <div class="slds-align_absolute-center slds-p-around_medium">データの取得に失敗しました。</div>
         </template>
-    </div>
+    </lightning-card>
 </template>

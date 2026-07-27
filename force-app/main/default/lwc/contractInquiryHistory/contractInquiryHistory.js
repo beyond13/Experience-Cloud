@@ -1,3 +1,4 @@
+// 是时候读写权限
 import { LightningElement } from 'lwc';
 import searchContracts from '@salesforce/apex/ContractController.searchContracts';
 
@@ -87,11 +88,7 @@ export default class ContractInquiryHistory extends LightningElement {
             dateTo: this.dateTo || null
         })
             .then((data) => {
-                // ステータスに応じたバッジ用クラスを付与する
-                this.contracts = data.map((c) => ({
-                    ...c,
-                    badgeClass: this.resolveBadgeClass(c.Status__c)
-                }));
+                this.contracts = data;
                 this.error = undefined;
             })
             .catch((error) => {
@@ -101,19 +98,6 @@ export default class ContractInquiryHistory extends LightningElement {
             .finally(() => {
                 this.isLoading = false;
             });
-    }
-
-    // ステータス文字列から CSS クラスを決定する
-    resolveBadgeClass(status) {
-        switch (status) {
-            case '有効':
-                return 'badge badge-success';
-            case '手続き中':
-                return 'badge badge-warning';
-            default:
-                // 失効・解約 など
-                return 'badge badge-muted';
-        }
     }
 
     // 契約総件数
